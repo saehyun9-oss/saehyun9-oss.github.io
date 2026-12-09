@@ -712,13 +712,56 @@ async function endingScene11(el, run) {
       await next();
     }
     {
+      // 하루 24시간 막대: 세 칸으로 나뉨 → 분리선이 이리저리 → 수면이 7시간 아래로, 재량이 확 줄어든 뒤 → 시간빈곤 정의
+      // 칸 4개 = 수면 · 씻고 먹기(둘이 합쳐 필수시간) · 의무 · 재량, 합은 항상 24시간 (모양은 style.css의 .e-d24)
+      const D = {
+        normal: [7.5, 3, 8, 5.5],
+        wander: [[8, 3, 7, 6], [7, 3.5, 9, 4.5], [7.5, 2.5, 8.5, 5.5], [8, 3, 7.5, 5.5], [7.5, 3, 8, 5.5]],
+        poor: [5.5, 2.5, 13.5, 2.5],
+      };
+      const SEG = [["sleep", "수면"], ["care", "씻고 먹기"], ["duty", "의무"], ["free", "재량"]];
       const scr = await showFull(`<h1 class="e-h">시간빈곤이란</h1>
-        <div class="e-day"><div class="anim">필수시간<small>자고 씻고 먹기</small></div><div class="anim">의무시간<small>일·집안일·통근</small></div><div class="anim free">재량시간<small>내가 고를 수 있는 시간</small></div></div>
+        <div class="e-d24 anim blank">
+          <div class="grp"><span class="need">필수시간</span><span class="duty">의무시간</span><span class="free">재량시간</span></div>
+          <div class="bar">${SEG.map(([k, n]) => `<div class="sg ${k}"><b>${n}</b><i></i></div>`).join("")}</div>
+          <div class="seven" style="left:${(7 / 24) * 100}%"><span>수면 7시간</span></div>
+          <div class="ticks">${[0, 6, 12, 18, 24].map((h) => `<span style="left:${(h / 24) * 100}%">${h}시</span>`).join("")}</div>
+        </div>
         <div class="e-mid anim">하루 24시간은 세 가지로 나뉩니다.<br>자고 씻고 먹는 <b>필수시간</b>. 일·집안일·통근 같은 <b>의무시간</b>. 그리고 내가 고를 수 있는 <b>재량시간</b>.</div>
         <div class="e-mid m2 anim">재량시간이 보통 사람의 60%에도 못 미치거나, 하루 7시간도 자지 못한다면.<br>우리는 그것을 <b class="hl">시간빈곤</b>이라고 부릅니다.</div>`);
-      await stagger([...scr.querySelectorAll(".e-day > div"), scr.querySelector(".e-mid")], 350, "text-in");
-      await next();
-      scr.querySelector(".m2").classList.add("on"); SFX.play("text-in");
+      const box = scr.querySelector(".e-d24"), segs = [...box.querySelectorAll(".sg")], grp = box.querySelectorAll(".grp span");
+      let cur;
+      const set = (v) => {
+        cur = v;
+        const pct = (h) => (h / 24) * 100 + "%";
+        segs.forEach((g, k) => { g.style.width = pct(v[k]); g.querySelector("i").textContent = Math.round(v[k] * 2) / 2 + "시간"; });
+        [[0, v[0] + v[1]], [v[0] + v[1], v[2]], [v[0] + v[1] + v[2], v[3]]].forEach(([a, w], k) => { grp[k].style.left = pct(a); grp[k].style.width = pct(w); });
+      };
+      let skip = false;                                   // 연출 중에 클릭하면 바로 마지막 모습으로
+      const skipper = () => (skip = true);
+      stage.addEventListener("click", skipper);
+      const tween = (to, ms) => new Promise((done) => {
+        const from = cur, t0 = performance.now();
+        const f = (t) => {
+          const u = skip ? 1 : Math.min(1, (t - t0) / ms), e = u * u * (3 - 2 * u);
+          set(from.map((a, k) => a + (to[k] - a) * e));
+          u < 1 ? requestAnimationFrame(f) : done();
+        };
+        requestAnimationFrame(f);
+      });
+      set(D.normal);
+      box.classList.add("on"); SFX.play("text-in");                       // 회색 24시간 막대
+      if (!skip) await wait(800);
+      box.classList.remove("blank");                                       // 세 가지 시간으로 색이 나뉨
+      scr.querySelector(".e-mid").classList.add("on"); SFX.play("text-in");
+      if (!skip) await wait(2400);
+      for (const v of D.wander) { if (skip) break; await tween(v, 750); }  // 분리선이 이리저리
+      if (!skip) await wait(300);
+      await tween(D.poor, 1400);                                           // 의무가 확 늘고, 수면·재량이 확 줄어듦
+      box.classList.add("poor"); SFX.play("bar-grow");
+      if (!skip) await wait(1000);
+      stage.removeEventListener("click", skipper);
+      scr.querySelector(".m2").classList.add("on"); SFX.play("text-in");  // 시간빈곤 정의
       await next();
     }
 
@@ -767,9 +810,9 @@ async function endingScene11(el, run) {
     /* ===== 나레이션 → Scene12 ===== */
     {
       const scr = await showFull(`<div class="e-final">
-          <p class="anim">당신은 게으르지 않았다. 밤을 새워 일했다.</p>
-          <p class="anim">다만 배울 시간이 없었을 뿐이다. 면담에서 당신이 평가했던 학생들처럼.</p>
-          <p class="anim strong">시간빈곤은 혼자 더 노력해서 벗어날 수 있는 문제가 아니다.</p></div>`, "dark");
+          <p class="anim">당신은 게으르지 않았습니다. 밤을 새워 일했습니다.</p>
+          <p class="anim">다만 배울 시간이 없었을 뿐입니다. 면담에서 당신이 평가했던 학생들처럼.</p>
+          <p class="anim strong">시간빈곤은 혼자 더 노력해서 벗어날 수 있는 문제가 아닙니다.</p></div>`, "dark");
       await wait(700);
       await stagger([...scr.querySelectorAll("p")], 2400, "text-in");
       await next();
