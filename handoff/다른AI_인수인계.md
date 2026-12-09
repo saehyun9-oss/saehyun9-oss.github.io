@@ -25,18 +25,18 @@ style.css         모든 모양
 js/core.js        공통 도구: 화면 맞추기, 클릭 기다리기, 커튼·페이드, 걷는 캐릭터(Walker), 말풍선, 면담 종료 조건
 js/scenes.js      장면 1~12 (장면마다 함수 하나: scene1 ~ scene12)
 js/sfx.js         효과음 표(SOUNDS)와 SFX.play("이름")
-js/ending.js      엔딩 (수정 금지)
-css/ending.css    엔딩 모양 (수정 금지)
+js/ending.js      엔딩 (Scene11~)
+css/ending.css    엔딩 모양
 data/cards.js     학생 20명 카드 자료
 data/interview.js 면담 질문·답, 걷기 수치 표(WALK)
 data/articles.js  Scene5 기사
-data/judgments.js 엔딩 평가 자료 (수정 금지)
-assets/           그림 (assets/chars/walk8/ 는 수정 금지)
+data/judgments.js 엔딩 평가 자료
+assets/           그림
 handoff/          작업 시안·설명 자료
 ```
 
 ## 4. 꼭 지킬 규칙
-1. **엔딩 파일은 절대 고치지 마세요**: `js/ending.js`, `css/ending.css`, `data/judgments.js`, `assets/chars/walk8/`
+1. ~~엔딩 파일 수정 금지~~ → 제작자가 해제함 (이제 엔딩 파일도 수정 가능)
 2. **작업 전에 무엇을 어떻게 바꿀지 먼저 짧게 설명**하고, 제가 "괜찮다"고 하면 시작해 주세요.
 3. 부탁한 장면·부분만 고치고, 다른 장면은 건드리지 마세요.
 4. 효과음이 필요하면 코드에는 `SFX.play("이름")` 한 줄만 넣고, `js/sfx.js`의 `SOUNDS` 표에 `"이름": null,` 로 추가해 주세요. (소리 파일은 효과음 담당이 나중에 채워요. null이면 조용히 넘어가고 오류는 없어요.) `SOUNDS`에 이미 있는 이름은 바꾸지 마세요.
