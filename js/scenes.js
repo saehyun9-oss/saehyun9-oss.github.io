@@ -697,7 +697,7 @@ async function scene10(el, run) {
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
-    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
+    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", ...["body", "armL", "armR"].map((k) => A + "chars/rival/seated_" + k + ".webp"),
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
@@ -722,6 +722,14 @@ async function scene10(el, run) {
     ${[-0.42, -0.16, 0.16, 0.42].map((k) => `<circle cx="${w * k}" cy="${floor - seat}" r="3.5" fill="#111"/>`).join("")}
   </svg>`);
   const profChair = chair(981, 393, 462, 104);
+  // 모니터 화면 켜기: 책상 그림의 검은 화면 자리에 밝은 화면 + 글줄이 천천히 올라가요 (일하는 동안)
+  const screenLines = () => {
+    const W = [92, 70, 84, 40, 96, 78, 60, 88, 52, 90, 74, 66];
+    const one = W.map((w, i) => `<i style="width:${w}%;${i % 4 === 3 ? "background:#7fa6c9" : ""}"></i>`).join("");
+    return `<div class="scr-lines">${one}${one}</div>`;
+  };
+  const profScreen = html(`<div class="abs mon-screen" style="left:987px;top:254px;width:72px;height:44px">${screenLines()}</div>`);
+  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${screenLines()}</div>`);
   // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
   const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
   const actx = aura.getContext("2d");
@@ -765,7 +773,11 @@ async function scene10(el, run) {
     <circle cx="924" cy="459" r="3.5" fill="#111"/><circle cx="952" cy="459" r="3.5" fill="#111"/><circle cx="982" cy="459" r="3.5" fill="#111"/>
   </svg>`);
   const profSleep = html(`<img class="abs" src="${A}chars/prof/sleeping.webp" style="left:905px;top:210px;height:252px;z-index:4;display:none" alt="">`);
-  const rivalSeat = html(`<img class="abs" src="${A}chars/rival/seated_back.webp" style="left:188px;top:220px;height:245px;z-index:4;opacity:0" alt="">`);
+  // 옆 연구실 교수(앉은 뒷모습)도 몸 + 왼팔 + 오른팔 세 장: 앉은 뒤부터 타자를 쳐요
+  const rivalSeat = html(`<div class="abs rival-seat" style="left:188px;top:220px;height:245px;width:127px;z-index:4;opacity:0">
+    <img src="${A}chars/rival/seated_body.webp" alt="">
+    <img class="rv-l" src="${A}chars/rival/seated_armL.webp" alt="">
+    <img class="rv-r" src="${A}chars/rival/seated_armR.webp" alt=""></div>`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
   const doorR = html(`<img class="abs door" src="${P}door_R.webp" style="left:754px;top:176px;z-index:7" alt="">`);
   const clock = html(`<div class="clock-tag">20:00</div>`);
@@ -774,7 +786,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
+    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -829,6 +841,7 @@ async function scene10(el, run) {
   //   타자 멈춤 → 두 팔이 툭 떨어짐 → 머리 꾸벅(번쩍) → 더 깊이 꾸벅(번쩍) → 마지막엔 못 들고 → 잠든 그림으로 서서히
   await wait(500);
   typing = false;
+  profScreen.classList.add("idle");                     // 화면은 켜진 채로 글줄만 멈춤
   const head = profWork.querySelector(".wk-head");
   const ease = "cubic-bezier(.45,0,.55,1)";
   for (const [a, deg] of [[armL, 15], [armR, 13]])
@@ -912,12 +925,37 @@ async function scene10(el, run) {
   rival.face("right");
   await wait(800);
   hide(rival.el, 600);                                 // 서 있는 모습 → 앉은 모습
+  show(rivalScreen, 500);                              // 앉으면서 모니터가 켜져요
   await show(rivalSeat, 600);
   rival.remove();
+  {                                                    // 앉은 뒤부터 일정한 속도로 타자 (가끔 쉼)
+    const rvL = rivalSeat.querySelector(".rv-l"), rvR = rivalSeat.querySelector(".rv-r");
+    const RB = "LRLR-LRRL-LRLRL--RLRL-";
+    const t0 = performance.now();
+    const rtype = (t) => {
+      if (!isCurrent(run)) return;
+      const b = (t - t0) / 120, i = Math.floor(b), f = b - i, who = RB[i % RB.length];
+      const p = (h) => (who === h ? Math.sin(Math.PI * f) ** 2 : 0);
+      rvL.style.transform = `translateY(${p("L") * 3}px) rotate(${p("L") * 5}deg)`;     // 손이 아래로 톡
+      rvR.style.transform = `translateY(${p("R") * 3}px) rotate(${-p("R") * 5}deg)`;
+      requestAnimationFrame(rtype);
+    };
+    requestAnimationFrame(rtype);
+  }
   await wait(1600);
   if (!isCurrent(run)) return;
 
   // ④ 학생 5명: 차례로 걸어와 오른쪽 문 앞에 모임 → 한 명이 똑똑 → 문이 열리면 차례로 들어감
+  // 앞뒤 겹침: 발이 화면 아래쪽(앞)에 있는 사람이 늘 위에 그려지도록, 매 순간 걷는 사람들의 순서를 다시 정해요
+  const footOf = (w) => parseFloat(w.style.top) + parseFloat(w.style.height);
+  const sortWalkers = () => {
+    if (!isCurrent(run)) return;
+    const ws = [...el.querySelectorAll(".walker")];
+    const sorted = [...ws].sort((a, b) => footOf(a) - footOf(b));
+    if (sorted.some((w, i) => w !== ws[i])) sorted.forEach((w) => el.appendChild(w));
+    requestAnimationFrame(sortWalkers);
+  };
+  requestAnimationFrame(sortWalkers);
   const T4 = performance.now();
   const GATHER = [[826, 530], [722, 572], [930, 566], [788, 618], [880, 640]];   // 0번이 노크하는 학생
   const INSIDE = [[1400, 466], [1334, 461], [1268, 467], [1205, 460], [1142, 466]];
@@ -1002,11 +1040,11 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     say(kids[who], text, t1 - t0);
   }
-  await until(T_ALL + 8200);
+  // ⑥ 곤란한 말이 끝나고 복도에 다른 학생들이 오가는 동안 3초에 걸쳐 어두워진 뒤 다음 장면으로
+  await until(T_ALL + 7400);
   if (!isCurrent(run)) return;
-
-  // ⑥ 화면이 서서히 어두워져요
-  await fadeToBlack(2600);
+  await fadeToBlack(3000);
+  if (!isCurrent(run)) return;
   goToScene(11);
 }
 
