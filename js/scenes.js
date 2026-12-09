@@ -696,12 +696,40 @@ async function scene10(el, run) {
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
-    A + "chars/prof/working_back.webp", A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
+    ...["body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
   const tint = html(`<canvas class="full" width="1456" height="816" style="z-index:9;pointer-events:none"></canvas>`);
-  const profWork = html(`<img class="abs working" src="${A}chars/prof/working_back.webp" style="left:925px;top:205px;height:257px;z-index:4" alt="">`);
+  // 일하는 교수: 몸 + 왼팔 + 오른팔 세 장을 겹쳐서, 팔만 팔꿈치를 중심으로 까딱까딱 (타자 치는 모습)
+  const profWork = html(`<div class="abs working" style="left:925px;top:205px;height:257px;width:144px;z-index:4">
+    <img class="wk-body" src="${A}chars/prof/working_body.webp" alt="">
+    <img class="wk-arm wk-l" src="${A}chars/prof/working_armL.webp" alt="">
+    <img class="wk-arm wk-r" src="${A}chars/prof/working_armR.webp" alt=""></div>`);
+  // 의자 (뒤에서 본 사무용 의자: 등받이·방석·기둥·바퀴 다리). cx = 가운데, seat = 방석 높이, floor = 바닥 높이
+  const chair = (cx, seat, floor, w) => html(`<svg class="abs chair" style="left:${cx - w / 2 - 4}px;top:${seat - 46}px;z-index:4"
+    width="${w + 8}" height="${floor - seat + 50}" viewBox="${-w / 2 - 4} ${-46} ${w + 8} ${floor - seat + 50}">
+    <rect x="${-w * 0.32}" y="-44" width="${w * 0.64}" height="40" rx="9" fill="#2a2e36" stroke="#14161a" stroke-width="2"/>
+    <rect x="${-w * 0.32 + 6}" y="-38" width="${w * 0.64 - 12}" height="4" rx="2" fill="#3c424d"/>
+    <rect x="-4" y="-6" width="8" height="8" fill="#1b1d22"/>
+    <rect x="${-w / 2}" y="0" width="${w}" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="-3.5" y="9" width="7" height="${floor - seat - 21}" fill="#1b1d22"/>
+    <path d="M0 ${floor - seat - 12} L${-w * 0.42} ${floor - seat - 4} M0 ${floor - seat - 12} L${w * 0.42} ${floor - seat - 4}
+      M0 ${floor - seat - 12} L${-w * 0.16} ${floor - seat - 2} M0 ${floor - seat - 12} L${w * 0.16} ${floor - seat - 2}"
+      stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    ${[-0.42, -0.16, 0.16, 0.42].map((k) => `<circle cx="${w * k}" cy="${floor - seat}" r="3.5" fill="#111"/>`).join("")}
+  </svg>`);
+  const profChair = chair(981, 393, 462, 104);
+  const rivalChair = chair(246, 402, 466, 98);
+  // 잠든 교수는 옆모습이라, 옆에서 본 의자로 바꿔 끼워요 (등받이가 등 뒤에 비스듬히)
+  const profChairSide = html(`<svg class="abs chair" style="left:900px;top:330px;z-index:4;display:none" width="120" height="140" viewBox="900 330 120 140">
+    <line x1="983" y1="390" x2="1001" y2="343" stroke="#14161a" stroke-width="15" stroke-linecap="round"/>
+    <line x1="983" y1="390" x2="1001" y2="343" stroke="#2a2e36" stroke-width="11" stroke-linecap="round"/>
+    <rect x="916" y="388" width="72" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="949" y="397" width="7" height="51" fill="#1b1d22"/>
+    <line x1="924" y1="453" x2="982" y2="453" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="924" cy="459" r="3.5" fill="#111"/><circle cx="952" cy="459" r="3.5" fill="#111"/><circle cx="982" cy="459" r="3.5" fill="#111"/>
+  </svg>`);
   const profSleep = html(`<img class="abs" src="${A}chars/prof/sleeping.webp" style="left:905px;top:210px;height:252px;z-index:4;display:none" alt="">`);
   const rivalSeat = html(`<img class="abs" src="${A}chars/rival/seated_back.webp" style="left:188px;top:220px;height:245px;z-index:4;opacity:0" alt="">`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
@@ -712,7 +740,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    profWork, profSleep, rivalSeat,
+    profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -721,6 +749,22 @@ async function scene10(el, run) {
   const moon = new Image(); moon.src = P + "moon.webp";
   await Promise.all([sun.decode(), moon.decode()]).catch(() => {});
   const draw = makeSky(sky, tint, sun, moon);
+
+  // 타자 치기: 왼손·오른손이 번갈아 톡톡 (가끔 잠깐 멈춤). '-'는 쉬는 박자
+  const armL = profWork.querySelector(".wk-l"), armR = profWork.querySelector(".wk-r");
+  const BEATS = "LRLRLL-RLRLR--LRRLRL-LRLR---";
+  let typing = true;
+  const type = (t) => {
+    if (!typing || !isCurrent(run)) return;
+    const b = t / 150, i = Math.floor(b), f = b - i;
+    const who = BEATS[i % BEATS.length];
+    const press = Math.sin(Math.PI * f) ** 2 * 8;                 // 한 번 누를 때 8도 내려갔다 올라옴
+    const drift = (k) => Math.sin(t / 700 + k) * 1.2 - 1.5;          // 쉬는 손은 살짝 떠서 흔들
+    armL.style.transform = `rotate(${(who === "L" ? press : 0) + drift(0)}deg)`;
+    armR.style.transform = `rotate(${(who === "R" ? press : 0) + drift(2)}deg)`;
+    requestAnimationFrame(type);
+  };
+  requestAnimationFrame(type);
 
   // ① 밤 20:00 → 아침 08:00 (약 7.5초)
   const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
@@ -743,7 +787,10 @@ async function scene10(el, run) {
 
   // ② 완전한 아침 → 교수 잠들기 + zzz
   await wait(600);
+  typing = false;
   profWork.style.display = "none";
+  profChair.style.display = "none";
+  profChairSide.style.display = "";
   profSleep.style.display = "";
   hide(clock, 800);
   (async () => {
