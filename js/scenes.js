@@ -753,12 +753,16 @@ async function scene10(el, run) {
   // 타자 치기: 왼손·오른손이 번갈아 톡톡 (가끔 잠깐 멈춤). '-'는 쉬는 박자
   const armL = profWork.querySelector(".wk-l"), armR = profWork.querySelector(".wk-r");
   const BEATS = "LRLRLL-RLRLR--LRRLRL-LRLR---";
-  let typing = true;
+  // 속도: 처음엔 열정적으로 아주 빠르게(한 박자 0.08초) → 밤이 깊을수록 느려져 아침엔 0.3초
+  let typing = true, night = 0, beat = 0, last = 0;               // night: 밤→아침 진행도 0~1
   const type = (t) => {
     if (!typing || !isCurrent(run)) return;
-    const b = t / 150, i = Math.floor(b), f = b - i;
+    const slow = night * night;                                    // 처음엔 천천히, 뒤로 갈수록 확 느려짐
+    beat += last ? (t - last) / (80 + 220 * slow) : 0;
+    last = t;
+    const i = Math.floor(beat), f = beat - i;
     const who = BEATS[i % BEATS.length];
-    const press = Math.sin(Math.PI * f) ** 2 * 8;                 // 한 번 누를 때 8도 내려갔다 올라옴
+    const press = Math.sin(Math.PI * f) ** 2 * (9 - 3 * slow);    // 힘도 조금씩 빠짐 (9도 → 6도)
     const drift = (k) => Math.sin(t / 700 + k) * 1.2 - 1.5;          // 쉬는 손은 살짝 떠서 흔들
     armL.style.transform = `rotate(${(who === "L" ? press : 0) + drift(0)}deg)`;
     armR.style.transform = `rotate(${(who === "R" ? press : 0) + drift(2)}deg)`;
@@ -775,6 +779,7 @@ async function scene10(el, run) {
     const frame = (t) => {
       if (!isCurrent(run)) return done();
       const u = Math.min(1, (t - t0) / DUR);
+      night = u;
       const h = H0 + (H1 - H0) * u;
       draw(h % 24);
       const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60);
