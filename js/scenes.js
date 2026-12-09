@@ -697,7 +697,7 @@ async function scene10(el, run) {
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
-    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
+    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", ...["body", "armL", "armR"].map((k) => A + "chars/rival/seated_" + k + ".webp"),
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
@@ -765,7 +765,11 @@ async function scene10(el, run) {
     <circle cx="924" cy="459" r="3.5" fill="#111"/><circle cx="952" cy="459" r="3.5" fill="#111"/><circle cx="982" cy="459" r="3.5" fill="#111"/>
   </svg>`);
   const profSleep = html(`<img class="abs" src="${A}chars/prof/sleeping.webp" style="left:905px;top:210px;height:252px;z-index:4;display:none" alt="">`);
-  const rivalSeat = html(`<img class="abs" src="${A}chars/rival/seated_back.webp" style="left:188px;top:220px;height:245px;z-index:4;opacity:0" alt="">`);
+  // 옆 연구실 교수(앉은 뒷모습)도 몸 + 왼팔 + 오른팔 세 장: 앉은 뒤부터 타자를 쳐요
+  const rivalSeat = html(`<div class="abs rival-seat" style="left:188px;top:220px;height:245px;width:127px;z-index:4;opacity:0">
+    <img src="${A}chars/rival/seated_body.webp" alt="">
+    <img class="rv-l" src="${A}chars/rival/seated_armL.webp" alt="">
+    <img class="rv-r" src="${A}chars/rival/seated_armR.webp" alt=""></div>`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
   const doorR = html(`<img class="abs door" src="${P}door_R.webp" style="left:754px;top:176px;z-index:7" alt="">`);
   const clock = html(`<div class="clock-tag">20:00</div>`);
@@ -914,10 +918,34 @@ async function scene10(el, run) {
   hide(rival.el, 600);                                 // 서 있는 모습 → 앉은 모습
   await show(rivalSeat, 600);
   rival.remove();
+  {                                                    // 앉은 뒤부터 일정한 속도로 타자 (가끔 쉼)
+    const rvL = rivalSeat.querySelector(".rv-l"), rvR = rivalSeat.querySelector(".rv-r");
+    const RB = "LRLR-LRRL-LRLRL--RLRL-";
+    const t0 = performance.now();
+    const rtype = (t) => {
+      if (!isCurrent(run)) return;
+      const b = (t - t0) / 120, i = Math.floor(b), f = b - i, who = RB[i % RB.length];
+      const p = (h) => (who === h ? Math.sin(Math.PI * f) ** 2 : 0);
+      rvL.style.transform = `translateY(${p("L") * 3}px) rotate(${p("L") * 5}deg)`;     // 손이 아래로 톡
+      rvR.style.transform = `translateY(${p("R") * 3}px) rotate(${-p("R") * 5}deg)`;
+      requestAnimationFrame(rtype);
+    };
+    requestAnimationFrame(rtype);
+  }
   await wait(1600);
   if (!isCurrent(run)) return;
 
   // ④ 학생 5명: 차례로 걸어와 오른쪽 문 앞에 모임 → 한 명이 똑똑 → 문이 열리면 차례로 들어감
+  // 앞뒤 겹침: 발이 화면 아래쪽(앞)에 있는 사람이 늘 위에 그려지도록, 매 순간 걷는 사람들의 순서를 다시 정해요
+  const footOf = (w) => parseFloat(w.style.top) + parseFloat(w.style.height);
+  const sortWalkers = () => {
+    if (!isCurrent(run)) return;
+    const ws = [...el.querySelectorAll(".walker")];
+    const sorted = [...ws].sort((a, b) => footOf(a) - footOf(b));
+    if (sorted.some((w, i) => w !== ws[i])) sorted.forEach((w) => el.appendChild(w));
+    requestAnimationFrame(sortWalkers);
+  };
+  requestAnimationFrame(sortWalkers);
   const T4 = performance.now();
   const GATHER = [[826, 530], [722, 572], [930, 566], [788, 618], [880, 640]];   // 0번이 노크하는 학생
   const INSIDE = [[1400, 466], [1334, 461], [1268, 467], [1205, 460], [1142, 466]];

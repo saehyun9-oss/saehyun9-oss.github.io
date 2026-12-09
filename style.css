@@ -375,6 +375,9 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 .wk-r { transform-origin: 69.05% 62.33%; }  /* 오른팔: 팔꿈치(그림 232,374)를 중심으로 */
 .chair { pointer-events: none; }
 .aura { pointer-events: none; filter: blur(1.5px); }
+.rival-seat img { position: absolute; left: 0; top: 0; height: 100%; }
+.rv-l { transform-origin: 9.68% 61.33%; }   /* 왼팔: 팔꿈치(그림 30,368) */
+.rv-r { transform-origin: 77.42% 62%; }     /* 오른팔: 팔꿈치(그림 240,372) */
 .clock-tag {
   position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 30;
   padding: 6px 20px; font-size: 26px; font-weight: 800; letter-spacing: .04em;
