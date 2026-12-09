@@ -55,9 +55,11 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 #curtain .rod {
   position: absolute; left: -10px; right: -10px; top: 0; height: 14px;
   background: #1f2326; border-radius: 7px;
-  transform: translateY(-30px); transition: transform .4s ease;
+  transform: translateY(-30px);
+  transition: transform .3s cubic-bezier(.55,-.5,.85,.4) .95s;   /* 열릴 때: 커튼이 다 나간 뒤 위로 훅 */
 }
-#curtain.closed .rod { transform: none; }
+#curtain.closed .rod { transform: none; transition: transform .35s ease-out; }   /* 닫힐 때: 봉이 먼저 내려옴 */
+#curtain.closed .cloth { transition-delay: .35s; }                               /* 봉이 내려온 다음 커튼이 밀려 옴 */
 #curtain.closed { pointer-events: auto; }
 
 /* ===== 클릭 안내 ===== */
@@ -287,12 +289,57 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 .article .sources b { display: block; margin-bottom: 4px; font-size: 14px; }
 .article .sources a { color: #1d3f8f; word-break: break-all; }
 .article .sources .note { color: #777; }
-.article .fake-note { margin: 16px 0 6px; font-size: 14px; font-weight: 700; color: var(--red); }
 .back-link {
   display: inline-block; padding: 6px 16px; border: 2px solid var(--ink); border-radius: var(--wobbly);
   background: var(--paper); font-size: 15px; font-weight: 700; cursor: pointer; color: var(--ink);
 }
-.desktop { position: absolute; inset: 0; background: linear-gradient(160deg, #cfe6dc, #a9cbbd); }
+/* Scene5: 업무 중인 컴퓨터 바탕화면 */
+.desktop {
+  position: absolute; inset: 0; overflow: hidden; font-size: 12px; color: #2b2f2d;
+  background: radial-gradient(circle at 78% 22%, rgba(255,255,255,.35), transparent 40%),
+              linear-gradient(160deg, #8fb9a8, #4f7f6e 70%, #3f6a5b);
+}
+.d-icons { position: absolute; left: 10px; top: 12px; display: flex; flex-direction: column; gap: 10px; width: 70px; }
+.d-icon { text-align: center; color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.5); line-height: 1.3; }
+.d-icon span { display: block; font-size: 26px; }
+.d-win {
+  position: absolute; background: #fff; border: 1.5px solid #59665f; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0,0,0,.28);
+}
+.d-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 8px; background: #e4e9e6; border-bottom: 1px solid #b9c3bc; font-size: 11.5px; font-weight: 700; color: #4b5650; }
+.d-bar b { width: 9px; height: 9px; border-radius: 50%; background: #e07b6f; }
+.d-bar b:nth-child(2) { background: #e8c35a; } .d-bar b:nth-child(3) { background: #7cbf74; margin-right: 6px; }
+.d-win.sheet { left: 96px; top: 18px; width: 470px; height: 300px; }
+.d-tool { padding: 4px 10px; background: #1f6b45; color: #e6f2ea; font-size: 11px; }
+.d-win.sheet table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+.d-win.sheet th, .d-win.sheet td { border: 1px solid #d5dbd7; padding: 3px 6px; height: 22px; text-align: center; }
+.d-win.sheet th { background: #eef2ef; color: #555; font-weight: 600; }
+.d-win.sheet td:first-child, .d-win.sheet th:first-child { background: #eef2ef; color: #888; width: 22px; }
+.d-win.doc { left: 430px; top: 96px; width: 300px; height: 300px; }
+.d-page { padding: 14px 20px; }
+.d-page h4 { font-size: 13px; margin-bottom: 8px; }
+.d-page i { display: block; height: 6px; margin: 0 0 8px; border-radius: 3px; background: #cfd5d1; }
+.d-cursor { display: inline-block; width: 2px; height: 13px; background: #333; animation: caret 1s steps(1) infinite; }
+.d-memo {
+  position: absolute; right: 18px; top: 16px; width: 150px; padding: 10px 12px; line-height: 1.7; font-size: 12px;
+  background: #fff3a8; box-shadow: 2px 4px 8px rgba(0,0,0,.22); transform: rotate(2deg);
+}
+.d-memo b { display: block; font-size: 13px; margin-bottom: 2px; }
+.d-task {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  background: rgba(30,40,36,.82); color: #fff; font-size: 16px;
+}
+.d-task span { width: 28px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 5px; }
+.d-task span.on { background: rgba(255,255,255,.16); box-shadow: inset 0 -2px 0 #9fd3b9; }
+.d-task .d-clock { margin-left: auto; width: auto; font-size: 12px; padding-right: 4px; }
+
+/* Scene6·8 복도 걷기: 넘어가기 버튼 */
+.skip-btn {
+  position: absolute; right: 30px; bottom: 26px; z-index: 30; padding: 10px 22px;
+  border: 2.5px solid var(--ink); border-radius: var(--wobbly); background: var(--paper);
+  font-size: 18px; font-weight: 800; color: var(--ink); cursor: pointer; opacity: .85;
+}
+.skip-btn:hover { opacity: 1; background: #fff; }
 .messenger {
   position: absolute; left: 230px; top: 46px; width: 380px; height: 380px;
   background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;

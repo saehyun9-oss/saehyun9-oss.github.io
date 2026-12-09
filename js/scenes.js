@@ -313,6 +313,28 @@ async function scene4(el, run) {
 /* =========================================================
    Scene5 기사 검색 (모니터 안)
    ========================================================= */
+// 기사 창을 닫은 뒤 보이는 "업무 중인 컴퓨터" 바탕화면 (아이콘·성적표·문서·메모·작업 표시줄)
+const DESKTOP_HTML = (() => {
+  const icons = [["📁", "강의자료"], ["📁", "연구"], ["📊", "성적처리"], ["📄", "회의록_11월"], ["🗑️", "휴지통"]]
+    .map(([i, t]) => `<div class="d-icon"><span>${i}</span>${t}</div>`).join("");
+  const rows = [["2021001", "김○○", 28, 31, 18], ["2021014", "이○○", 25, 22, 15], ["2022007", "박○○", 30, 33, 19],
+    ["2022019", "최○○", 19, 24, 12], ["2022031", "정○○", 27, 29, 17], ["2023002", "강○○", 22, 0, 0],
+    ["2023011", "윤○○", 31, 35, 20], ["2023026", "한○○", 0, 0, 0]]
+    .map(([id, nm, a, b, c], r) => `<tr><td>${r + 2}</td><td>${id}</td><td>${nm}</td><td>${a || ""}</td><td>${b || ""}</td><td>${c || ""}</td>
+      <td>${a && b ? a + b + c : ""}</td></tr>`).join("");
+  const lines = [92, 100, 86, 97, 64, 0, 100, 94, 88, 72].map((w) => (w ? `<i style="width:${w}%"></i>` : `<br>`)).join("");
+  return `<div class="desktop">
+    <div class="d-icons">${icons}</div>
+    <div class="d-win sheet"><div class="d-bar"><b></b><b></b><b></b>2학기_성적처리_최종.xlsx</div>
+      <div class="d-tool">파일 · 홈 · 삽입 · 수식 · 데이터</div>
+      <table><tr><th></th><th>학번</th><th>이름</th><th>중간</th><th>기말</th><th>과제</th><th>합계</th></tr>${rows}</table></div>
+    <div class="d-win doc"><div class="d-bar"><b></b><b></b><b></b>연구계획서_수정(3).hwp</div>
+      <div class="d-page"><h4>1. 연구의 필요성</h4>${lines}<span class="d-cursor"></span></div></div>
+    <div class="d-memo"><b>오늘 할 일</b>☐ 성적 입력 마감 (금)<br>☐ 학과 회의 자료<br>☐ 논문 심사 의견서<br>☑ 학생 면담</div>
+    <div class="d-task"><span class="d-start">⊞</span><span class="on">📊</span><span class="on">📝</span><span>🌐</span><span>✉️</span><span class="d-clock">오후 4:38</span></div>
+  </div>`;
+})();
+
 async function scene5(el, run) {
   await preload([A + "bg/watercolor.jpg", A + "monitor/monitor.webp"]);
   el.append(
@@ -376,7 +398,6 @@ async function scene5(el, run) {
         <span class="back-link clickable">← 되돌아가기</span>
         <h1></h1><h2></h2><div class="by"></div><div class="paras"></div>
         <div class="sources"><b>출처</b></div>
-        <p class="fake-note">※ 이 기사는 실제 연구를 바탕으로 만든 가상 기사입니다.</p>
         <span class="back-link clickable">← 되돌아가기</span>
       </div>`);
     $("h1", art).textContent = a.title;
@@ -420,7 +441,7 @@ async function scene5(el, run) {
   hide($("#s5-tip", el), 300);
   await wait(400);
   win.remove();
-  screen.appendChild(html(`<div class="desktop"></div>`));
+  screen.appendChild(html(DESKTOP_HTML));
   await wait(700);
   const msg = html(`<div class="messenger">
       <div class="m-top">메신저</div>
@@ -444,9 +465,14 @@ async function hallwayWalk(el, run, fromX, toX, next) {
   await preload([A + "bg/hallway.jpg", ...Walker.sources("prof")]);
   el.appendChild(html(`<img class="full" src="${A}bg/hallway.jpg" alt="">`));
   const prof = new Walker(el, "prof", { height: 600, footY: 800, x: fromX, ms: 100 });
+  // "넘어가기" 버튼: 누르면 걷기를 멈추고 바로 다음 장면으로
+  const skip = html(`<button class="skip-btn clickable" type="button">넘어가기 ▶▶</button>`);
+  el.appendChild(skip);
+  const skipped = new Promise((r) => (skip.onclick = (e) => { e.stopPropagation(); r(); }));
   await fadeFromBlack(700);
-  await prof.walkTo(toX);
+  await Promise.race([prof.walkTo(toX), skipped]);
   if (!isCurrent(run)) return;
+  skip.disabled = true;
   await fadeToBlack(800);
   goToScene(next);
 }
@@ -470,9 +496,9 @@ async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null
   sp.style.opacity = 0;
   el.appendChild(sp);
   show(sp, 400);
-  // hideAt(영상 몇 초)이 정해져 있으면 그때 말풍선이 사라져요
+  // hideAt(영상 몇 초)이 정해져 있으면 그때 말풍선이 사라져요 (음수면 "영상 끝에서 몇 초 전")
   if (hideAt !== null) {
-    const check = () => { if (v.currentTime >= hideAt) { v.removeEventListener("timeupdate", check); hide(sp, 400); } };
+    const check = () => { if (v.currentTime >= (hideAt < 0 ? v.duration + hideAt : hideAt)) { v.removeEventListener("timeupdate", check); hide(sp, 400); } };
     v.addEventListener("timeupdate", check);
   }
   await ended;
@@ -487,7 +513,7 @@ async function scene7(el, run) {
   await playVideo(el, run, A + "video/s7.mp4",
     `<div class="speech tail-right" style="left:40px;top:28px;max-width:600px">
        <span class="who">학과장님</span>옆 연구실 교수는 AI 잘 써서 벌써 이번 주 일을 끝냈는데, 자네는 뭔가!
-     </div>`, 900, 4.2);   // 0.9초에 나타나고, 학과장님이 다시 앉는 4.2초에 사라져요
+     </div>`, 900, 3.2);   // 0.9초에 나타나고, 영상 3.2초에 사라져요 (원래 4.2초에서 1초 앞당김)
   if (!isCurrent(run)) return;
   await fadeToBlack();
   goToScene(8);
@@ -514,7 +540,7 @@ async function scene9(el, run) {
   await playVideo(el, run, A + "video/s9.mp4",
     `<div class="speech tail-right" style="left:40px;top:28px;max-width:560px">
        <span class="who">교수</span>AI 못 써도 돼! 밤새서 하면 그 정도는 나도 할 수 있어! 그거 별거 아니야!
-     </div>`, 700);
+     </div>`, 700, -1);   // 0.7초에 나타나고, 영상이 끝나기 1초 전에 사라져요
   if (!isCurrent(run)) return;
   await fadeToBlack(800);
   // 마지막 글귀 (검은 화면)
@@ -618,8 +644,8 @@ async function scene10(el, run) {
   await Promise.all([sun.decode(), moon.decode()]).catch(() => {});
   const draw = makeSky(sky, tint, sun, moon);
 
-  // ① 밤 20:00 → 아침 08:00 (약 15초)
-  const H0 = 20, H1 = 32, DUR = 15000;
+  // ① 밤 20:00 → 아침 08:00 (약 7.5초)
+  const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
   draw(H0);
   await fadeFromBlack(1200);
   await new Promise((done) => {
@@ -680,16 +706,18 @@ async function scene10(el, run) {
   };
 
   // ③ 옆 연구실 교수: 복도 앞으로 걸어와 → 왼쪽 문으로 (멀어지며 작아짐) → 문 열고 들어가 자리에 앉음
-  const rival = new Walker(el, "rival", { height: H_NEAR, footY: 800, x: 1460, z: 8 });
-  rival.place(1560, 800, H_NEAR);
-  await rival.walkPath(300, 800, H_NEAR);
+  // 걷는 속도 2배(ms 65 = 원래 130의 절반), 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
+  const H_RIVAL = H_NEAR * 1.3;
+  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8 });
+  rival.place(1620, 800, H_RIVAL);
+  await rival.walkPath(300, 800, H_RIVAL);
   if (!isCurrent(run)) return;
   openDoor(doorL);                                     // 문 쪽으로 돌아설 때 문이 열려요
   await rival.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
   if (!isCurrent(run)) return;
   rival.el.style.zIndex = 4;                           // 이제 벽 뒤(교실 안)
   const toSeat = rival.walkPath(330, IN_FOOT, H_IN);
-  await wait(900);
+  await wait(450);
   if (!isCurrent(run)) return;
   closeDoor(doorL);
   await toSeat;
@@ -956,9 +984,9 @@ async function scene11(el, run) {
 
   // 화면 7: A엔딩으로 넘어가는 문장 (검은 화면)
   const last = html(`<div class="ex-screen ex-dark"><div class="ex-text">
-      <div class="step"><p>당신은 게으르지 않았다. 밤을 새워 일했다.</p></div>
-      <div class="step"><p>다만 배울 시간이 없었을 뿐이다. 면담에서 당신이 평가했던 학생들처럼.</p></div>
-      <div class="step" style="margin-top:50px"><p style="font-weight:800">시간빈곤은 혼자 더 노력해서 벗어날 수 있는 문제가 아니다.</p></div>
+      <div class="step"><p>당신은 게으르지 않았습니다. 밤을 새워 일했습니다.</p></div>
+      <div class="step"><p>다만 배울 시간이 없었을 뿐입니다. 면담에서 당신이 평가했던 학생들처럼.</p></div>
+      <div class="step" style="margin-top:50px"><p style="font-weight:800">시간빈곤은 혼자 더 노력해서 벗어날 수 있는 문제가 아닙니다.</p></div>
     </div><div class="ex-page">7 / 7</div></div>`);
   el.appendChild(last);
   await wait(30);
