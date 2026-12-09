@@ -721,6 +721,38 @@ async function scene10(el, run) {
     ${[-0.42, -0.16, 0.16, 0.42].map((k) => `<circle cx="${w * k}" cy="${floor - seat}" r="3.5" fill="#111"/>`).join("")}
   </svg>`);
   const profChair = chair(981, 393, 462, 104);
+  // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
+  const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4" alt=""></canvas>`);
+  const actx = aura.getContext("2d");
+  const drawAura = (t, k) => {                 // k: 세기 0~1
+    actx.clearRect(0, 0, 320, 360);
+    if (k <= 0) return;
+    const cx = 162, cy = 215, rx = 66, ry = 92;    // 몸 윤곽 바로 안쪽에서 불꽃이 솟아요
+    const glow = actx.createRadialGradient(cx, cy - 10, 20, cx, cy - 10, 170);
+    glow.addColorStop(0, `rgba(255,190,80,${0.45 * k})`); glow.addColorStop(1, "rgba(255,120,40,0)");
+    actx.fillStyle = glow; actx.fillRect(0, 0, 320, 360);
+    const N = 21;
+    for (let layer = 0; layer < 2; layer++) {          // 바깥 주황 불꽃 → 안쪽 노란 불꽃
+      for (let j = 0; j < N; j++) {
+        const a = Math.PI * (0.88 + (j / (N - 1)) * 1.24) + (layer ? 0.06 : 0);   // 왼쪽 어깨 → 머리 위 → 오른쪽 어깨
+        const n = Math.sin(t / 90 + j * 2.3 + layer) * 0.5 + Math.sin(t / 53 + j * 5.1) * 0.5;
+        const len = (layer ? 34 : 58) * (0.75 + 0.35 * n) * (0.55 + 0.45 * k) * (0.8 + 0.2 * Math.abs(Math.sin(a)));
+        const bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry;
+        const nx = Math.cos(a) * 0.7, ny = Math.sin(a) - 1.1;              // 불꽃은 바깥+위쪽으로
+        const nl = Math.hypot(nx, ny), ux = nx / nl, uy = ny / nl;
+        const sway = Math.sin(t / 120 + j) * 6;
+        const tx = bx + ux * len - uy * sway, ty = by + uy * len + ux * sway;
+        const w = layer ? 9 : 14;
+        actx.beginPath();
+        actx.moveTo(bx + uy * w, by - ux * w);
+        actx.quadraticCurveTo(bx + ux * len * 0.5 + uy * w * 0.9, by + uy * len * 0.5 - ux * w * 0.9, tx, ty);
+        actx.quadraticCurveTo(bx + ux * len * 0.5 - uy * w * 0.9, by + uy * len * 0.5 + ux * w * 0.9, bx - uy * w, by + ux * w);
+        actx.closePath();
+        actx.fillStyle = layer ? `rgba(255,226,110,${0.85 * k})` : `rgba(255,128,40,${0.7 * k})`;
+        actx.fill();
+      }
+    }
+  };
   const rivalChair = chair(246, 402, 466, 98);
   // 잠든 교수는 옆모습이라, 옆에서 본 의자로 바꿔 끼워요 (등받이가 등 뒤에 비스듬히)
   const profChairSide = html(`<svg class="abs chair" style="left:900px;top:330px;z-index:4;display:none" width="120" height="140" viewBox="900 330 120 140">
@@ -741,7 +773,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
+    aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -767,6 +799,7 @@ async function scene10(el, run) {
     const drift = (k) => Math.sin(t / 700 + k) * 1.2 - 1.5;          // 쉬는 손은 살짝 떠서 흔들
     armL.style.transform = `rotate(${(who === "L" ? press : 0) + drift(0)}deg)`;
     armR.style.transform = `rotate(${(who === "R" ? press : 0) + drift(2)}deg)`;
+    drawAura(t, Math.max(0, 1 - night / 0.45) ** 1.5);          // 밤 진행 45% 무렵이면 다 꺼짐
     requestAnimationFrame(type);
   };
   requestAnimationFrame(type);
