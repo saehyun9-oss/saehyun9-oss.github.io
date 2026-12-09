@@ -8,16 +8,16 @@ const A = "assets/";
 
 /* =========================================================
    Scene0 타이틀 (교실 → 땅 → 학교 → 하늘 → "Ai와 시간" + START)
-   세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅+교실 그림 1576  = 5388px
+   세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅 1260 · 땅+교실 그림 1576  = 6648px
    구름 두 개는 따로 떼어 낸 그림이라 조금 느리게 따라 올라오고, 제목 전에 양옆으로 밀려나요
    ========================================================= */
 // 카메라 키프레임 [시간(초), 화면 맨 위가 보는 위치(px), 속도(px/초, 위로 = 음수)] — 사이를 부드럽게 이어요
 const INTRO_CAM = [
-  [0, 4572, 0], [1.6, 4572, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
-  [3.3, 4200, -450],                // 교실 → 땅: 천천히 출발
-  [4.2, 2900, -900],                // 땅: 확 빠르게 통과
-  [5.8, 700, -1800],                // 학교를 지나 하늘로: 점점 빠르게
-  [6.6, 0, 0],                      // 맨 위 흰 하늘에서 부드럽게 멈춤
+  [0, 5832, 0], [1.6, 5832, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
+  [3.2, 5440, -520],                // 교실 → 땅: 천천히 출발
+  [4.6, 3000, -2100],               // 길어진 땅: 확 빠르게 통과
+  [5.4, 750, -3600],                // 학교를 지나 하늘로: 훨씬 더 빠르게 가속
+  [5.85, 0, 0],                     // 맨 위 흰 하늘에서 멈춤
 ];
 function introCam(t) {
   const K = INTRO_CAM;
@@ -30,12 +30,13 @@ function introCam(t) {
   return [y, v];
 }
 async function scene0(el, run) {
-  const SKY = 900, SCHOOL_H = 2912;
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
+  const SKY = 900, SCHOOL_H = 2912, GROUND_H = 1260;
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_ground.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
   el.style.background = "#fff";
   const col = html(`<div class="intro-col">
       <img src="${A}bg/intro_school.webp" style="top:${SKY}px;height:${SCHOOL_H}px" alt="">
-      <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H}px;height:1576px" alt="">
+      <img src="${A}bg/intro_ground.webp" style="top:${SKY + SCHOOL_H}px;height:${GROUND_H}px" alt="">
+      <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H + GROUND_H}px;height:1576px" alt="">
     </div>`);
   const clouds = [[html(`<img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;width:698px" alt="">`), 73],
                   [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
@@ -46,7 +47,7 @@ async function scene0(el, run) {
   el.append(col, ...clouds.map(([c]) => c), title);
   const camTo = (y, v = 0) => {
     col.style.transform = `translateY(${-y}px)`;
-    const blur = Math.max(0, Math.abs(v) - 900) / 600 * 1.6;                 // 아주 빠를 때만 살짝 흐려짐(잔상)
+    const blur = Math.min(3, Math.max(0, Math.abs(v) - 900) / 600 * 1.6);    // 아주 빠를 때만 살짝 흐려짐(잔상, 최대 3px)
     col.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     clouds.forEach(([c, top]) => (c.style.top = top - y * 0.82 + "px"));     // 구름은 조금 느리게(깊이감)
   };
@@ -722,7 +723,7 @@ async function scene10(el, run) {
   </svg>`);
   const profChair = chair(981, 393, 462, 104);
   // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
-  const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4" alt=""></canvas>`);
+  const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
   const actx = aura.getContext("2d");
   const drawAura = (t, k) => {                 // k: 세기 0~1
     actx.clearRect(0, 0, 320, 360);
