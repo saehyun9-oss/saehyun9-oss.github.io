@@ -19,6 +19,10 @@ const SOUNDS = {
   "count-tick":   null,   // 숫자가 1씩 올라갈 때 (많이 불려요, 아주 작은 소리)
   "bar-grow":     null,   // 막대·도넛이 자랄 때
   "page-next":    null,   // 클릭·스크롤로 다음 단계로 넘어갈 때
+  // ── Scene10 (문·노크) ──
+  "knock":        null,   // 학생이 "똑똑" 문을 두드릴 때 (두 번 불려요)
+  "door-open":    null,   // 연구실 문이 열릴 때
+  "door-close":   null,   // 연구실 문이 닫힐 때
   // ── 다른 장면용: 효과음 담당이 자유롭게 추가 ──
   // "door-open": "assets/sfx/door_open.mp3",
 };

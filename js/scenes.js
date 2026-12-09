@@ -578,11 +578,14 @@ function makeSky(skyCanvas, tintCanvas, sun, moon) {
 async function scene10(el, run) {
   // 복도에 올 학생 5명: 면담했던 학생부터
   const five = [...new Set([...state.interviewed, ...CARDS_DATA.students.map((s) => s.number)])].slice(0, 5);
+  // 그 뒤 복도를 지나가는 학생 4명 (5명과 겹치지 않게)
+  const passNums = [...new Set([2, 11, 19, 7, ...CARDS_DATA.students.map((s) => s.number)])]
+    .filter((n) => !five.includes(n)).slice(0, 4);
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
     A + "chars/prof/working_back.webp", A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
-    ...Walker.sources("rival"), ...five.flatMap((n) => Walker.sources("s" + n))]);
+    ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
   const tint = html(`<canvas class="full" width="1456" height="816" style="z-index:9;pointer-events:none"></canvas>`);
@@ -643,34 +646,147 @@ async function scene10(el, run) {
   })();
   await wait(2200);
 
-  // ③ 옆 연구실 교수: 오른쪽에서 들어와 왼쪽 방으로
-  const rival = new Walker(el, "rival", { height: 296, footY: 800, x: 1460, ms: 55, z: 8 });
-  await rival.walkTo(104 - rival.width / 2);
+  // ---- ③④⑤에서 쓰는 도구 (시안 handoff/door_gif.py 그대로 옮김) ----
+  const until = (t) => wait(Math.max(0, t - performance.now()));   // 정해 둔 시각까지 기다리기
+  const DOOR = { L: { cx: 104, foot: 524 }, R: { cx: 830, foot: 524 } };   // 문 앞 발 위치
+  const H_NEAR = 336, H_DOOR = 262, H_IN = 224, IN_FOOT = 465;   // 복도 앞·문 앞·교실 안 키, 교실 바닥 발 y
+  const hOf = (y) => H_DOOR + (H_NEAR - H_DOOR) * (y - DOOR.R.foot) / (800 - DOOR.R.foot);   // 안쪽일수록 작게
+  for (const d of [doorL, doorR]) d.style.transition = "transform .6s ease-in-out, filter .6s ease-in-out";
+  const openDoor = (d) => { SFX.play("door-open"); d.classList.add("open"); d.style.filter = "brightness(.75)"; };
+  const closeDoor = (d) => { SFX.play("door-close"); d.classList.remove("open"); d.style.filter = ""; };
+  const shake = (d) => d.animate(Array.from({ length: 13 }, (_, k) =>
+    ({ transform: `translateX(${Math.sin((k / 12) * Math.PI * 6) * 3 * (1 - k / 12)}px)` })), { duration: 600 });
+  // 인물 머리 위 말풍선 (ms 동안 보였다 사라져요)
+  const say = (w, text, ms) => {
+    const b = html(`<div class="say-bub"></div>`);
+    b.textContent = text;
+    el.appendChild(b);
+    b.style.left = Math.min(w.cx - 40, 1446 - b.offsetWidth) + "px";
+    b.style.top = w.footY - w.height - 70 + "px";
+    b.animate([{ opacity: 0, transform: "rotate(-2deg) scale(1)" }, { opacity: 1, transform: "rotate(-2deg) scale(1.15)", offset: 0.6 },
+      { opacity: 1, transform: "rotate(-2deg) scale(1)" }], { duration: 250 });
+    setTimeout(() => {
+      b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+      setTimeout(() => b.remove(), 220);
+    }, ms);
+  };
+
+  // ③ 옆 연구실 교수: 복도 앞으로 걸어와 → 왼쪽 문으로 (멀어지며 작아짐) → 문 열고 들어가 자리에 앉음
+  const rival = new Walker(el, "rival", { height: H_NEAR, footY: 800, x: 1460, z: 8 });
+  rival.place(1560, 800, H_NEAR);
+  await rival.walkPath(300, 800, H_NEAR);
   if (!isCurrent(run)) return;
-  doorL.classList.add("open");
-  await wait(500);
-  await hide(rival.el, 500);
+  openDoor(doorL);                                     // 문 쪽으로 돌아설 때 문이 열려요
+  await rival.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
+  if (!isCurrent(run)) return;
+  rival.el.style.zIndex = 4;                           // 이제 벽 뒤(교실 안)
+  const toSeat = rival.walkPath(330, IN_FOOT, H_IN);
+  await wait(900);
+  if (!isCurrent(run)) return;
+  closeDoor(doorL);
+  await toSeat;
+  if (!isCurrent(run)) return;
+  rival.face("right");
+  await wait(800);
+  hide(rival.el, 600);                                 // 서 있는 모습 → 앉은 모습
+  await show(rivalSeat, 600);
   rival.remove();
-  doorL.classList.remove("open");
-  await wait(500);
-  await show(rivalSeat, 700);
-  await wait(1400);
-
-  // ④ 학생 5명이 왼쪽 → 오른쪽 방 문으로
-  const centers = [840, 690, 540, 390, 240];
-  const walks = five.map((n, i) => {
-    const w = new Walker(el, "s" + n, { height: 296, footY: 800, x: -240 - i * 170, z: 8 });
-    return w.walkTo(centers[i] - w.width / 2);
-  });
-  await Promise.all(walks.slice(0, 3));       // 3명이 문 앞에 도착하면
+  await wait(1600);
   if (!isCurrent(run)) return;
-  doorR.classList.add("open");                  // 문이 열렸다 닫혀요
-  await wait(1300);
-  doorR.classList.remove("open");
-  await Promise.all(walks);
-  await wait(1200);
 
-  // ⑤ 화면이 서서히 어두워져요
+  // ④ 학생 5명: 차례로 걸어와 오른쪽 문 앞에 모임 → 한 명이 똑똑 → 문이 열리면 차례로 들어감
+  const T4 = performance.now();
+  const GATHER = [[826, 530], [722, 572], [930, 566], [788, 618], [880, 640]];   // 0번이 노크하는 학생
+  const INSIDE = [[1400, 466], [1334, 461], [1268, 467], [1205, 460], [1142, 466]];
+  let lastAtDoor;
+  const kids = five.map((n) => new Walker(el, "s" + n, { height: H_NEAR, footY: 800, x: -600, z: 8 }));
+  const gathered = kids.map(async (k, i) => {
+    k.place(-140 - i * 40, 800, H_NEAR);
+    await until(T4 + i * 420);
+    const [gx, gy] = GATHER[i];
+    await k.walkPath(gx - 150 - i * 10, 800, H_NEAR);
+    await k.walkPath(gx, gy, hOf(gy));
+  });
+  await gathered[0];                                   // 0번이 먼저 도착해서 똑똑
+  if (!isCurrent(run)) return;
+  const tKnock = performance.now() + 300;
+  for (const dt of [0, 1900]) {
+    await until(tKnock + dt);
+    if (!isCurrent(run)) return;
+    SFX.play("knock");
+    shake(doorR);
+    say(kids[0], "똑똑", 1300);
+  }
+  await Promise.all(gathered);
+  if (!isCurrent(run)) return;
+  await until(Math.max(tKnock + 4000, performance.now() + 800));
+  if (!isCurrent(run)) return;
+  const tOpenR = performance.now();
+  openDoor(doorR);
+  const entered = kids.map(async (k, i) => {         // 살짝 간격을 두고 차례로
+    await until(tOpenR + 600 + i * 420);
+    if (!isCurrent(run)) return;
+    await k.walkPath(DOOR.R.cx + (i % 2 ? -6 : 6), DOOR.R.foot, H_DOOR);
+    if (i === kids.length - 1) lastAtDoor = performance.now();
+    k.el.style.zIndex = 4;
+    const [ix, iy] = INSIDE[i];
+    await k.walkPath(ix, iy, H_IN + (i % 2 ? -6 : 0));
+  });
+  // 마지막 학생이 문을 지나면 문이 닫히고, 복도에는 다른 학생들이 지나가요
+  (async () => {
+    while (!lastAtDoor && isCurrent(run)) await wait(50);
+    if (!isCurrent(run)) return;
+    const tLast = lastAtDoor;
+    setTimeout(() => isCurrent(run) && closeDoor(doorR), 700);
+    [["R", -400, 800], ["L", 1800, 772], ["R", 4200, 790], ["L", 6400, 800]].forEach(async ([d, dt, y], j) => {
+      await until(tLast + dt);
+      if (!isCurrent(run)) return;
+      const w = new Walker(el, "s" + passNums[j], { height: hOf(y), footY: y, x: -600, z: 8 });
+      w.place(d === "R" ? -200 : 1660, y, hOf(y));
+      await w.walkPath(d === "R" ? 1660 : -200, y);
+      w.remove();
+    });
+  })();
+  await Promise.all(entered);
+  if (!isCurrent(run)) return;
+
+  // ⑤ 모두 들어오면: 잠든 교수를 바라보며(왼쪽) 땀 삐질, 곤란한 말
+  const T_ALL = performance.now() + 300;
+  await until(T_ALL);
+  kids.forEach((k) => k.face("left"));
+  const DROP = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 1 C11 8 15 11 15 15 A7 7 0 0 1 1 15 C1 11 5 8 8 1Z" fill="#bfe6f5" stroke="#2b2925" stroke-width="1.8"/></svg>';
+  const sweat = kids.map(() => [0, 1].map(() => { const d = html(`<div class="sweat">${DROP}</div>`); el.appendChild(d); return d; }));
+  const piji = kids.map(() => { const d = html(`<div class="piji">삐질</div>`); el.appendChild(d); return d; });
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  const fidget = (t) => {                              // 제자리에서 살짝 들썩 + 땀방울
+    if (!isCurrent(run)) return;
+    kids.forEach((k, i) => {
+      const t0 = T_ALL + i * 350;
+      if (t < t0) return;
+      const j = Math.sin((t - t0) / 160 + i) * 1.6;
+      k.el.style.top = k.footY - k.height + Math.abs(j) + "px";
+      sweat[i].forEach((d, m) => {
+        const ph = ((t - t0 + m * 750) % 1500) / 1500;
+        d.style.left = k.cx + k.width * 0.16 + m * 9 + "px";
+        d.style.top = k.footY - k.height + k.height * 0.13 + ph * 22 + "px";
+        d.style.opacity = ph < 0.15 ? ph / 0.15 : 1 - (ph - 0.15) / 0.85;
+      });
+      piji[i].style.opacity = i % 2 === 0 ? cl((t - t0 - 300) / 300) : 0;
+      piji[i].style.left = k.cx + k.width * 0.2 + "px";
+      piji[i].style.top = k.footY - k.height - 6 + "px";
+    });
+    requestAnimationFrame(fidget);
+  };
+  requestAnimationFrame(fidget);
+  for (const [who, text, t0, t1] of [[0, "교수님…? 일어나세요!", 600, 2700], [2, "수업 시간인데요…", 3000, 5000], [4, "어, 어떡하지…", 5300, 7400]]) {
+    await until(T_ALL + t0);
+    if (!isCurrent(run)) return;
+    say(kids[who], text, t1 - t0);
+  }
+  await until(T_ALL + 8200);
+  if (!isCurrent(run)) return;
+
+  // ⑥ 화면이 서서히 어두워져요
   await fadeToBlack(2600);
   goToScene(11);
 }
