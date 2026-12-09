@@ -12,13 +12,17 @@ const A = "assets/";
    ========================================================= */
 async function scene0(el, run) {
   const SCHOOL_H = 2912, ROOM_H = 816;
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_classroom.webp"]);
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_classroom.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
   el.style.background = "#fff";
   const col = html(`<div class="intro-col">
       <img src="${A}bg/intro_school.webp" style="top:0;height:${SCHOOL_H}px" alt="">
       <img src="${A}bg/intro_classroom.webp" style="top:${SCHOOL_H}px;height:${ROOM_H}px" alt="">
+      <img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;top:73px;width:698px" alt="">
+      <img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;top:541px;width:243px" alt="">
     </div>`);
-  const title = html(`<div class="intro-title"><h1>AI와 시간</h1>
+  const title = html(`<div class="intro-title">
+      <svg width="0" height="0" style="position:absolute"><filter id="introWC"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+      <div class="intro-wash"></div><h1>Ai와 시간</h1>
       <button class="intro-start clickable" type="button">START</button></div>`);
   el.append(col, title);
   const camTo = (y) => (col.style.transform = `translateY(${-y}px)`);   // y = 화면 맨 위가 보는 그림 위치
@@ -54,6 +58,8 @@ async function scene0(el, run) {
 
   // ③ 제목 → START
   await wait(300);
+  el.classList.add("titled");            // 구름이 양옆으로 밀려나요
+  await wait(500);
   title.classList.add("on");
   await wait(1400);
   const btn = $(".intro-start", title);
