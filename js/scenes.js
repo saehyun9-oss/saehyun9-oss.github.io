@@ -722,6 +722,14 @@ async function scene10(el, run) {
     ${[-0.42, -0.16, 0.16, 0.42].map((k) => `<circle cx="${w * k}" cy="${floor - seat}" r="3.5" fill="#111"/>`).join("")}
   </svg>`);
   const profChair = chair(981, 393, 462, 104);
+  // 모니터 화면 켜기: 책상 그림의 검은 화면 자리에 밝은 화면 + 글줄이 천천히 올라가요 (일하는 동안)
+  const screenLines = () => {
+    const W = [92, 70, 84, 40, 96, 78, 60, 88, 52, 90, 74, 66];
+    const one = W.map((w, i) => `<i style="width:${w}%;${i % 4 === 3 ? "background:#7fa6c9" : ""}"></i>`).join("");
+    return `<div class="scr-lines">${one}${one}</div>`;
+  };
+  const profScreen = html(`<div class="abs mon-screen" style="left:987px;top:254px;width:72px;height:44px">${screenLines()}</div>`);
+  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${screenLines()}</div>`);
   // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
   const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
   const actx = aura.getContext("2d");
@@ -778,7 +786,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
+    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -833,6 +841,7 @@ async function scene10(el, run) {
   //   타자 멈춤 → 두 팔이 툭 떨어짐 → 머리 꾸벅(번쩍) → 더 깊이 꾸벅(번쩍) → 마지막엔 못 들고 → 잠든 그림으로 서서히
   await wait(500);
   typing = false;
+  profScreen.classList.add("idle");                     // 화면은 켜진 채로 글줄만 멈춤
   const head = profWork.querySelector(".wk-head");
   const ease = "cubic-bezier(.45,0,.55,1)";
   for (const [a, deg] of [[armL, 15], [armR, 13]])
@@ -916,6 +925,7 @@ async function scene10(el, run) {
   rival.face("right");
   await wait(800);
   hide(rival.el, 600);                                 // 서 있는 모습 → 앉은 모습
+  show(rivalScreen, 500);                              // 앉으면서 모니터가 켜져요
   await show(rivalSeat, 600);
   rival.remove();
   {                                                    // 앉은 뒤부터 일정한 속도로 타자 (가끔 쉼)
@@ -1004,6 +1014,9 @@ async function scene10(el, run) {
   // ⑤ 모두 들어오면: 잠든 교수를 바라보며(왼쪽) 땀방울, 곤란한 말
   const T_ALL = performance.now() + 300;
   await until(T_ALL);
+  // 곤란해하기 시작할 때부터 화면 전체가 아주 천천히 어두워져요 (약 9초에 걸쳐 완전히 검게)
+  fader.style.transition = "opacity 9000ms cubic-bezier(.3,0,.6,1)";
+  fader.style.opacity = 1;
   kids.forEach((k) => k.face("left"));
   const DROP = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 1 C11 8 15 11 15 15 A7 7 0 0 1 1 15 C1 11 5 8 8 1Z" fill="#bfe6f5" stroke="#2b2925" stroke-width="1.8"/></svg>';
   const sweat = kids.map(() => [0, 1].map(() => { const d = html(`<div class="sweat">${DROP}</div>`); el.appendChild(d); return d; }));
@@ -1030,11 +1043,9 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     say(kids[who], text, t1 - t0);
   }
-  await until(T_ALL + 8200);
+  // ⑥ 완전히 어두워지면 다음 장면으로
+  await until(T_ALL + 9300);
   if (!isCurrent(run)) return;
-
-  // ⑥ 화면이 서서히 어두워져요
-  await fadeToBlack(2600);
   goToScene(11);
 }
 

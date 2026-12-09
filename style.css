@@ -375,6 +375,12 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 .wk-r { transform-origin: 69.05% 62.33%; }  /* 오른팔: 팔꿈치(그림 232,374)를 중심으로 */
 .chair { pointer-events: none; }
 .aura { pointer-events: none; filter: blur(1.5px); }
+.mon-screen { z-index: 3; overflow: hidden; border-radius: 2px;
+  background: linear-gradient(180deg, #eef7ff, #cfe4f6); box-shadow: 0 0 10px 2px rgba(200,230,255,.55); }
+.scr-lines { padding: 4px 6px; animation: scr-scroll 6s linear infinite; }
+.scr-lines i { display: block; height: 2.5px; margin: 0 0 3.5px; border-radius: 2px; background: #9aa9b8; }
+.mon-screen.idle .scr-lines { animation-play-state: paused; }
+@keyframes scr-scroll { to { transform: translateY(-50%); } }
 .rival-seat img { position: absolute; left: 0; top: 0; height: 100%; }
 .rv-l { transform-origin: 9.68% 61.33%; }   /* 왼팔: 팔꿈치(그림 30,368) */
 .rv-r { transform-origin: 77.42% 62%; }     /* 오른팔: 팔꿈치(그림 240,372) */
