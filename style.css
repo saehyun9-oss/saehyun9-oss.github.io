@@ -426,3 +426,17 @@ html, body { overscroll-behavior: none; }
   position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='52'%3E%3Crect x='3' y='2' width='14' height='30' rx='7' fill='%231f2326'/%3E%3Ccircle cx='10' cy='37' r='6' fill='none' stroke='%231f2326' stroke-width='3'/%3E%3C/svg%3E") 34px 0 / 128px 52px repeat-x;
 }
+
+/* Scene10 ③④⑤: 머리 위 말풍선(똑똑·곤란한 말), 땀방울, 삐질 */
+.say-bub {
+  position: absolute; z-index: 12; padding: 10px 22px; white-space: nowrap;
+  font-size: 26px; font-weight: 800; color: #2b2925; background: #fbf8f0; border: 3px solid #2b2925;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; box-shadow: 3px 4px 0 rgba(0,0,0,.25);
+  transform: rotate(-2deg); transform-origin: 30% 100%; pointer-events: none;
+}
+.say-bub::after {
+  content: ""; position: absolute; left: 34px; bottom: -14px; width: 20px; height: 20px; background: #fbf8f0;
+  border-right: 3px solid #2b2925; border-bottom: 3px solid #2b2925; transform: rotate(45deg) skew(8deg, 8deg);
+}
+.sweat { position: absolute; z-index: 11; opacity: 0; pointer-events: none; }
+.piji { position: absolute; z-index: 11; opacity: 0; font-size: 17px; font-weight: 800; color: #5d8fa8; transform: rotate(12deg); pointer-events: none; }

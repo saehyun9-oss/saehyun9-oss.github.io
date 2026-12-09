@@ -127,6 +127,8 @@ function goToScene(n) {
    new Walker(부모요소, "prof" | "rival" | "s1"~"s20", { height, footY, x })
    - height: 화면에 보일 키(px), footY: 발끝 y, x: 그림 왼쪽 x
    - walkTo(x): 그 x까지 걸어가요. 프레임이 바뀔 때마다 ppf만큼 이동(키에 맞춰 줄임)
+   - walkPath(cx, footY, height): 발 가운데 x·발끝 y·키를 함께 바꾸며 걸어가요
+     (복도 안쪽으로 갈수록 작아지는 원근 표현용. place()는 걷지 않고 바로 그 자리에 놓기)
    - 원본과 반대 방향으로 걸으면 자동으로 좌우반전 */
 class Walker {
   constructor(parent, key, { height, footY, x, ms, z = 5 }) {
@@ -136,6 +138,7 @@ class Walker {
     this.step = (this.cfg.ppf * height) / this.cfg.frameH;
     this.ms = (ms || this.cfg.ms) / (key === "prof" || key === "rival" ? 2 : 1.25);
     this.x = x;
+    this.footY = footY;
     // 그림 한 장(sprite sheet)에서 지금 프레임만 보이게 잘라 보여 줘요
     this.el = document.createElement("div");
     this.el.className = "walker";
@@ -150,7 +153,46 @@ class Walker {
     this.facing = this.cfg.dir;
   }
   static sources(key) { return [WALK[key].sheet]; }
-  frame(i) { this.el.style.backgroundPosition = `${-i * this.width}px 0`; }
+  frame(i) { this.f = i; this.el.style.backgroundPosition = `${-i * this.width}px 0`; }
+  get cx() { return this.x + this.width / 2; }      // 발 가운데 x
+  // 발 가운데 x(cx)·발끝 y(footY)·키(height)를 한꺼번에 정해요
+  place(cx, footY, height = this.height) {
+    this.height = height;
+    this.width = (this.cfg.frameW * height) / this.cfg.frameH;
+    this.step = (this.cfg.ppf * height) / this.cfg.frameH;
+    this.x = cx - this.width / 2;
+    this.footY = footY;
+    Object.assign(this.el.style, {
+      height: height + "px", width: this.width + "px",
+      top: footY - height + "px", left: this.x + "px",
+      backgroundSize: `${this.width * (this.cfg.frames + 1)}px ${height}px`,
+    });
+    this.frame(this.f);
+  }
+  // 곧은 길을 따라 (cx, footY)까지 걸어가며 키도 height로 조금씩 바뀌어요
+  walkPath(cx, footY, height = this.height) {
+    return new Promise((resolve) => {
+      const x0 = this.cx, y0 = this.footY, h0 = this.height;
+      const dist = Math.hypot(cx - x0, footY - y0);
+      if (Math.abs(cx - x0) > 2) this.face(cx > x0 ? "right" : "left");
+      let f = -1, done = 0;
+      const tick = () => {
+        if (!this.el.isConnected) return resolve();
+        done += this.step;                           // 지금 키에 맞는 한 걸음
+        const u = dist ? Math.min(1, done / dist) : 1;
+        if (u >= 1) {
+          this.f = this.cfg.frames;                  // 도착하면 stand
+          this.place(cx, footY, height);
+          return resolve();
+        }
+        f = (f + 1) % this.cfg.frames;
+        this.f = f;
+        this.place(x0 + (cx - x0) * u, y0 + (footY - y0) * u, h0 + (height - h0) * u);
+        setTimeout(tick, this.ms);
+      };
+      tick();
+    });
+  }
   face(dir) {
     this.facing = dir;
     this.el.style.transform = dir === this.cfg.dir ? "" : "scaleX(-1)";
