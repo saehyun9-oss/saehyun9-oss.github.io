@@ -696,13 +696,14 @@ async function scene10(el, run) {
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
-    ...["body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
+    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
   const tint = html(`<canvas class="full" width="1456" height="816" style="z-index:9;pointer-events:none"></canvas>`);
   // 일하는 교수: 몸 + 왼팔 + 오른팔 세 장을 겹쳐서, 팔만 팔꿈치를 중심으로 까딱까딱 (타자 치는 모습)
   const profWork = html(`<div class="abs working" style="left:925px;top:205px;height:257px;width:144px;z-index:4">
+    <img class="wk-head" src="${A}chars/prof/working_head.webp" alt="">
     <img class="wk-body" src="${A}chars/prof/working_body.webp" alt="">
     <img class="wk-arm wk-l" src="${A}chars/prof/working_armL.webp" alt="">
     <img class="wk-arm wk-r" src="${A}chars/prof/working_armR.webp" alt=""></div>`);
@@ -753,12 +754,12 @@ async function scene10(el, run) {
   // 타자 치기: 왼손·오른손이 번갈아 톡톡 (가끔 잠깐 멈춤). '-'는 쉬는 박자
   const armL = profWork.querySelector(".wk-l"), armR = profWork.querySelector(".wk-r");
   const BEATS = "LRLRLL-RLRLR--LRRLRL-LRLR---";
-  // 속도: 처음엔 열정적으로 아주 빠르게(한 박자 0.08초) → 밤이 깊을수록 느려져 아침엔 0.3초
+  // 속도: 처음엔 열정적으로 아주 빠르게(한 박자 0.05초) → 밤이 깊을수록 느려져 아침엔 0.3초
   let typing = true, night = 0, beat = 0, last = 0;               // night: 밤→아침 진행도 0~1
   const type = (t) => {
     if (!typing || !isCurrent(run)) return;
     const slow = night * night;                                    // 처음엔 천천히, 뒤로 갈수록 확 느려짐
-    beat += last ? (t - last) / (80 + 220 * slow) : 0;
+    beat += last ? (t - last) / (50 + 250 * slow) : 0;
     last = t;
     const i = Math.floor(beat), f = beat - i;
     const who = BEATS[i % BEATS.length];
@@ -790,13 +791,35 @@ async function scene10(el, run) {
   });
   if (!isCurrent(run)) return;
 
-  // ② 완전한 아침 → 교수 잠들기 + zzz
-  await wait(600);
+  // ② 완전한 아침 → 꾸벅꾸벅 졸다가 잠들기 + zzz
+  //   타자 멈춤 → 두 팔이 툭 떨어짐 → 머리 꾸벅(번쩍) → 더 깊이 꾸벅(번쩍) → 마지막엔 못 들고 → 잠든 그림으로 서서히
+  await wait(500);
   typing = false;
-  profWork.style.display = "none";
-  profChair.style.display = "none";
-  profChairSide.style.display = "";
-  profSleep.style.display = "";
+  const head = profWork.querySelector(".wk-head");
+  const ease = "cubic-bezier(.45,0,.55,1)";
+  for (const [a, deg] of [[armL, 15], [armR, 13]])
+    a.animate([{ transform: a.style.transform || "rotate(0deg)" }, { transform: `rotate(${deg}deg)` }],
+      { duration: 1100, easing: ease, fill: "forwards" });
+  await wait(900);
+  if (!isCurrent(run)) return;
+  const nod = (down, hold, up, depth, back) => head.animate([
+    { transform: "translateY(0)" },
+    { transform: `translateY(${depth}px) scaleY(.97)`, offset: down / (down + hold + up), easing: "ease-out" },
+    { transform: `translateY(${depth}px) scaleY(.97)`, offset: (down + hold) / (down + hold + up) },
+    { transform: `translateY(${back}px)` }], { duration: down + hold + up, easing: ease, fill: "forwards" }).finished;
+  await nod(450, 200, 130, 6, 0);                       // 꾸벅… 번쩍!
+  await wait(650);
+  if (!isCurrent(run)) return;
+  await nod(650, 350, 220, 9, 1);                       // 더 깊이 꾸벅… 겨우 들어 올림
+  await wait(450);
+  if (!isCurrent(run)) return;
+  await nod(900, 300, 1, 11, 11);                       // 이번엔 못 들어요
+  if (!isCurrent(run)) return;
+  profWork.style.animation = "none";
+  hide(profWork, 800); hide(profChair, 800);           // 일하는 모습 → 잠든 모습으로 서서히 바뀜
+  profSleep.style.opacity = 0; profChairSide.style.opacity = 0;
+  profSleep.style.display = ""; profChairSide.style.display = "";
+  show(profSleep, 800); await show(profChairSide, 800);
   hide(clock, 800);
   (async () => {
     const sizes = [46, 38, 30];
