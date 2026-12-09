@@ -8,16 +8,16 @@ const A = "assets/";
 
 /* =========================================================
    Scene0 타이틀 (교실 → 땅 → 학교 → 하늘 → "Ai와 시간" + START)
-   세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅+교실 그림 1576  = 5388px
+   세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅 1260 · 땅+교실 그림 1576  = 6648px
    구름 두 개는 따로 떼어 낸 그림이라 조금 느리게 따라 올라오고, 제목 전에 양옆으로 밀려나요
    ========================================================= */
 // 카메라 키프레임 [시간(초), 화면 맨 위가 보는 위치(px), 속도(px/초, 위로 = 음수)] — 사이를 부드럽게 이어요
 const INTRO_CAM = [
-  [0, 4572, 0], [1.6, 4572, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
-  [3.3, 4200, -450],                // 교실 → 땅: 천천히 출발
-  [4.2, 2900, -900],                // 땅: 확 빠르게 통과
-  [5.8, 700, -1800],                // 학교를 지나 하늘로: 점점 빠르게
-  [6.6, 0, 0],                      // 맨 위 흰 하늘에서 부드럽게 멈춤
+  [0, 5832, 0], [1.6, 5832, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
+  [3.2, 5440, -520],                // 교실 → 땅: 천천히 출발
+  [4.6, 3000, -2100],               // 길어진 땅: 확 빠르게 통과
+  [5.4, 750, -3600],                // 학교를 지나 하늘로: 훨씬 더 빠르게 가속
+  [5.85, 0, 0],                     // 맨 위 흰 하늘에서 멈춤
 ];
 function introCam(t) {
   const K = INTRO_CAM;
@@ -30,12 +30,13 @@ function introCam(t) {
   return [y, v];
 }
 async function scene0(el, run) {
-  const SKY = 900, SCHOOL_H = 2912;
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
+  const SKY = 900, SCHOOL_H = 2912, GROUND_H = 1260;
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_ground.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
   el.style.background = "#fff";
   const col = html(`<div class="intro-col">
       <img src="${A}bg/intro_school.webp" style="top:${SKY}px;height:${SCHOOL_H}px" alt="">
-      <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H}px;height:1576px" alt="">
+      <img src="${A}bg/intro_ground.webp" style="top:${SKY + SCHOOL_H}px;height:${GROUND_H}px" alt="">
+      <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H + GROUND_H}px;height:1576px" alt="">
     </div>`);
   const clouds = [[html(`<img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;width:698px" alt="">`), 73],
                   [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
@@ -46,7 +47,7 @@ async function scene0(el, run) {
   el.append(col, ...clouds.map(([c]) => c), title);
   const camTo = (y, v = 0) => {
     col.style.transform = `translateY(${-y}px)`;
-    const blur = Math.max(0, Math.abs(v) - 900) / 600 * 1.6;                 // 아주 빠를 때만 살짝 흐려짐(잔상)
+    const blur = Math.min(3, Math.max(0, Math.abs(v) - 900) / 600 * 1.6);    // 아주 빠를 때만 살짝 흐려짐(잔상, 최대 3px)
     col.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     clouds.forEach(([c, top]) => (c.style.top = top - y * 0.82 + "px"));     // 구름은 조금 느리게(깊이감)
   };
@@ -696,12 +697,73 @@ async function scene10(el, run) {
   const P = A + "layers/";
   await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
-    A + "chars/prof/working_back.webp", A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
+    ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", A + "chars/rival/seated_back.webp",
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
 
   const sky = html(`<canvas class="full" width="1456" height="816" style="z-index:1"></canvas>`);
   const tint = html(`<canvas class="full" width="1456" height="816" style="z-index:9;pointer-events:none"></canvas>`);
-  const profWork = html(`<img class="abs working" src="${A}chars/prof/working_back.webp" style="left:925px;top:205px;height:257px;z-index:4" alt="">`);
+  // 일하는 교수: 몸 + 왼팔 + 오른팔 세 장을 겹쳐서, 팔만 팔꿈치를 중심으로 까딱까딱 (타자 치는 모습)
+  const profWork = html(`<div class="abs working" style="left:925px;top:205px;height:257px;width:144px;z-index:4">
+    <img class="wk-head" src="${A}chars/prof/working_head.webp" alt="">
+    <img class="wk-body" src="${A}chars/prof/working_body.webp" alt="">
+    <img class="wk-arm wk-l" src="${A}chars/prof/working_armL.webp" alt="">
+    <img class="wk-arm wk-r" src="${A}chars/prof/working_armR.webp" alt=""></div>`);
+  // 의자 (뒤에서 본 사무용 의자: 등받이·방석·기둥·바퀴 다리). cx = 가운데, seat = 방석 높이, floor = 바닥 높이
+  const chair = (cx, seat, floor, w) => html(`<svg class="abs chair" style="left:${cx - w / 2 - 4}px;top:${seat - 46}px;z-index:4"
+    width="${w + 8}" height="${floor - seat + 50}" viewBox="${-w / 2 - 4} ${-46} ${w + 8} ${floor - seat + 50}">
+    <rect x="${-w * 0.32}" y="-44" width="${w * 0.64}" height="40" rx="9" fill="#2a2e36" stroke="#14161a" stroke-width="2"/>
+    <rect x="${-w * 0.32 + 6}" y="-38" width="${w * 0.64 - 12}" height="4" rx="2" fill="#3c424d"/>
+    <rect x="-4" y="-6" width="8" height="8" fill="#1b1d22"/>
+    <rect x="${-w / 2}" y="0" width="${w}" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="-3.5" y="9" width="7" height="${floor - seat - 21}" fill="#1b1d22"/>
+    <path d="M0 ${floor - seat - 12} L${-w * 0.42} ${floor - seat - 4} M0 ${floor - seat - 12} L${w * 0.42} ${floor - seat - 4}
+      M0 ${floor - seat - 12} L${-w * 0.16} ${floor - seat - 2} M0 ${floor - seat - 12} L${w * 0.16} ${floor - seat - 2}"
+      stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    ${[-0.42, -0.16, 0.16, 0.42].map((k) => `<circle cx="${w * k}" cy="${floor - seat}" r="3.5" fill="#111"/>`).join("")}
+  </svg>`);
+  const profChair = chair(981, 393, 462, 104);
+  // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
+  const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
+  const actx = aura.getContext("2d");
+  const drawAura = (t, k) => {                 // k: 세기 0~1
+    actx.clearRect(0, 0, 320, 360);
+    if (k <= 0) return;
+    const cx = 162, cy = 215, rx = 66, ry = 92;    // 몸 윤곽 바로 안쪽에서 불꽃이 솟아요
+    const glow = actx.createRadialGradient(cx, cy - 10, 20, cx, cy - 10, 170);
+    glow.addColorStop(0, `rgba(255,190,80,${0.45 * k})`); glow.addColorStop(1, "rgba(255,120,40,0)");
+    actx.fillStyle = glow; actx.fillRect(0, 0, 320, 360);
+    const N = 21;
+    for (let layer = 0; layer < 2; layer++) {          // 바깥 주황 불꽃 → 안쪽 노란 불꽃
+      for (let j = 0; j < N; j++) {
+        const a = Math.PI * (0.88 + (j / (N - 1)) * 1.24) + (layer ? 0.06 : 0);   // 왼쪽 어깨 → 머리 위 → 오른쪽 어깨
+        const n = Math.sin(t / 90 + j * 2.3 + layer) * 0.5 + Math.sin(t / 53 + j * 5.1) * 0.5;
+        const len = (layer ? 34 : 58) * (0.75 + 0.35 * n) * (0.55 + 0.45 * k) * (0.8 + 0.2 * Math.abs(Math.sin(a)));
+        const bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry;
+        const nx = Math.cos(a) * 0.7, ny = Math.sin(a) - 1.1;              // 불꽃은 바깥+위쪽으로
+        const nl = Math.hypot(nx, ny), ux = nx / nl, uy = ny / nl;
+        const sway = Math.sin(t / 120 + j) * 6;
+        const tx = bx + ux * len - uy * sway, ty = by + uy * len + ux * sway;
+        const w = layer ? 9 : 14;
+        actx.beginPath();
+        actx.moveTo(bx + uy * w, by - ux * w);
+        actx.quadraticCurveTo(bx + ux * len * 0.5 + uy * w * 0.9, by + uy * len * 0.5 - ux * w * 0.9, tx, ty);
+        actx.quadraticCurveTo(bx + ux * len * 0.5 - uy * w * 0.9, by + uy * len * 0.5 + ux * w * 0.9, bx - uy * w, by + ux * w);
+        actx.closePath();
+        actx.fillStyle = layer ? `rgba(255,226,110,${0.85 * k})` : `rgba(255,128,40,${0.7 * k})`;
+        actx.fill();
+      }
+    }
+  };
+  const rivalChair = chair(246, 402, 466, 98);
+  // 잠든 교수는 옆모습이라, 옆에서 본 의자로 바꿔 끼워요 (등받이가 등 뒤에 비스듬히)
+  const profChairSide = html(`<svg class="abs chair" style="left:900px;top:330px;z-index:4;display:none" width="120" height="140" viewBox="900 330 120 140">
+    <line x1="983" y1="390" x2="1001" y2="343" stroke="#14161a" stroke-width="15" stroke-linecap="round"/>
+    <line x1="983" y1="390" x2="1001" y2="343" stroke="#2a2e36" stroke-width="11" stroke-linecap="round"/>
+    <rect x="916" y="388" width="72" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="949" y="397" width="7" height="51" fill="#1b1d22"/>
+    <line x1="924" y1="453" x2="982" y2="453" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="924" cy="459" r="3.5" fill="#111"/><circle cx="952" cy="459" r="3.5" fill="#111"/><circle cx="982" cy="459" r="3.5" fill="#111"/>
+  </svg>`);
   const profSleep = html(`<img class="abs" src="${A}chars/prof/sleeping.webp" style="left:905px;top:210px;height:252px;z-index:4;display:none" alt="">`);
   const rivalSeat = html(`<img class="abs" src="${A}chars/rival/seated_back.webp" style="left:188px;top:220px;height:245px;z-index:4;opacity:0" alt="">`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
@@ -712,7 +774,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    profWork, profSleep, rivalSeat,
+    aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -721,6 +783,27 @@ async function scene10(el, run) {
   const moon = new Image(); moon.src = P + "moon.webp";
   await Promise.all([sun.decode(), moon.decode()]).catch(() => {});
   const draw = makeSky(sky, tint, sun, moon);
+
+  // 타자 치기: 왼손·오른손이 번갈아 톡톡 (가끔 잠깐 멈춤). '-'는 쉬는 박자
+  const armL = profWork.querySelector(".wk-l"), armR = profWork.querySelector(".wk-r");
+  const BEATS = "LRLRLL-RLRLR--LRRLRL-LRLR---";
+  // 속도: 처음엔 열정적으로 아주 빠르게(한 박자 0.05초) → 밤이 깊을수록 느려져 아침엔 0.3초
+  let typing = true, night = 0, beat = 0, last = 0;               // night: 밤→아침 진행도 0~1
+  const type = (t) => {
+    if (!typing || !isCurrent(run)) return;
+    const slow = night * night;                                    // 처음엔 천천히, 뒤로 갈수록 확 느려짐
+    beat += last ? (t - last) / (50 + 250 * slow) : 0;
+    last = t;
+    const i = Math.floor(beat), f = beat - i;
+    const who = BEATS[i % BEATS.length];
+    const press = Math.sin(Math.PI * f) ** 2 * (9 - 3 * slow);    // 힘도 조금씩 빠짐 (9도 → 6도)
+    const drift = (k) => Math.sin(t / 700 + k) * 1.2 - 1.5;          // 쉬는 손은 살짝 떠서 흔들
+    armL.style.transform = `rotate(${(who === "L" ? press : 0) + drift(0)}deg)`;
+    armR.style.transform = `rotate(${(who === "R" ? press : 0) + drift(2)}deg)`;
+    drawAura(t, Math.max(0, 1 - night / 0.45) ** 1.5);          // 밤 진행 45% 무렵이면 다 꺼짐
+    requestAnimationFrame(type);
+  };
+  requestAnimationFrame(type);
 
   // ① 밤 20:00 → 아침 08:00 (약 7.5초)
   const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
@@ -731,6 +814,7 @@ async function scene10(el, run) {
     const frame = (t) => {
       if (!isCurrent(run)) return done();
       const u = Math.min(1, (t - t0) / DUR);
+      night = u;
       const h = H0 + (H1 - H0) * u;
       draw(h % 24);
       const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60);
@@ -741,10 +825,35 @@ async function scene10(el, run) {
   });
   if (!isCurrent(run)) return;
 
-  // ② 완전한 아침 → 교수 잠들기 + zzz
-  await wait(600);
-  profWork.style.display = "none";
-  profSleep.style.display = "";
+  // ② 완전한 아침 → 꾸벅꾸벅 졸다가 잠들기 + zzz
+  //   타자 멈춤 → 두 팔이 툭 떨어짐 → 머리 꾸벅(번쩍) → 더 깊이 꾸벅(번쩍) → 마지막엔 못 들고 → 잠든 그림으로 서서히
+  await wait(500);
+  typing = false;
+  const head = profWork.querySelector(".wk-head");
+  const ease = "cubic-bezier(.45,0,.55,1)";
+  for (const [a, deg] of [[armL, 15], [armR, 13]])
+    a.animate([{ transform: a.style.transform || "rotate(0deg)" }, { transform: `rotate(${deg}deg)` }],
+      { duration: 1100, easing: ease, fill: "forwards" });
+  await wait(900);
+  if (!isCurrent(run)) return;
+  const nod = (down, hold, up, depth, back) => head.animate([
+    { transform: "translateY(0)" },
+    { transform: `translateY(${depth}px) scaleY(.97)`, offset: down / (down + hold + up), easing: "ease-out" },
+    { transform: `translateY(${depth}px) scaleY(.97)`, offset: (down + hold) / (down + hold + up) },
+    { transform: `translateY(${back}px)` }], { duration: down + hold + up, easing: ease, fill: "forwards" }).finished;
+  await nod(450, 200, 130, 6, 0);                       // 꾸벅… 번쩍!
+  await wait(650);
+  if (!isCurrent(run)) return;
+  await nod(650, 350, 220, 9, 1);                       // 더 깊이 꾸벅… 겨우 들어 올림
+  await wait(450);
+  if (!isCurrent(run)) return;
+  await nod(900, 300, 1, 11, 11);                       // 이번엔 못 들어요
+  if (!isCurrent(run)) return;
+  profWork.style.animation = "none";
+  hide(profWork, 800); hide(profChair, 800);           // 일하는 모습 → 잠든 모습으로 서서히 바뀜
+  profSleep.style.opacity = 0; profChairSide.style.opacity = 0;
+  profSleep.style.display = ""; profChairSide.style.display = "";
+  show(profSleep, 800); await show(profChairSide, 800);
   hide(clock, 800);
   (async () => {
     const sizes = [46, 38, 30];

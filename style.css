@@ -367,8 +367,14 @@ body, button, input { font-family: "Pretendard", sans-serif; }
   25% { opacity: 1; }
   100% { opacity: 0; transform: translate(-46px,-70px) scale(1.1); }
 }
-.working { animation: typing .5s ease-in-out infinite; }
-@keyframes typing { 50% { transform: translateY(2px); } }
+.working { animation: typing 1.2s ease-in-out infinite; }
+@keyframes typing { 50% { transform: translateY(1px); } }
+.working img { position: absolute; left: 0; top: 0; height: 100%; }
+.wk-head { transform-origin: 45% 43%; }   /* 목 아래(그림 150,258)를 중심으로 꾸벅 */
+.wk-l { transform-origin: 49.4% 50%; }      /* 왼팔: 팔꿈치(그림 166,300)를 중심으로 */
+.wk-r { transform-origin: 69.05% 62.33%; }  /* 오른팔: 팔꿈치(그림 232,374)를 중심으로 */
+.chair { pointer-events: none; }
+.aura { pointer-events: none; filter: blur(1.5px); }
 .clock-tag {
   position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 30;
   padding: 6px 20px; font-size: 26px; font-weight: 800; letter-spacing: .04em;
