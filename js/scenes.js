@@ -266,6 +266,14 @@ async function scene3(el, run) {
   await hide(log, 500);
   await askJudgment(el, s.number, run);
   if (!isCurrent(run)) return;
+  // 교수의 면담 종료 대사 (data/interview.js의 FAREWELL_LINES) → 클릭하면 말풍선이 사라져요
+  const bye = html(`<div class="bubble-log"></div>`);
+  el.appendChild(bye);
+  addBubble(bye, { side: "prof", name: "교수", text: FAREWELL_LINES[s.number] || "네, 가보세요." });
+  await waitClick();
+  if (!isCurrent(run)) return;
+  await hide(bye, 400);
+  bye.remove();
   // 학생은 왼쪽으로 걸어 나가요 (좌우반전)
   await walker.walkTo(-w - 20);
   state.interviewed.push(s.number);
