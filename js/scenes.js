@@ -262,8 +262,11 @@ async function scene3(el, run) {
     if (!isCurrent(run)) return;
   }
 
-  // 끝: 말풍선 사라지고 학생은 왼쪽으로 걸어 나가요 (좌우반전)
-  hide(log, 500);
+  // 끝: 말풍선 사라지고, 교수가 이 학생을 평가해요 (js/ending.js)
+  await hide(log, 500);
+  await askJudgment(el, s.number, run);
+  if (!isCurrent(run)) return;
+  // 학생은 왼쪽으로 걸어 나가요 (좌우반전)
   await walker.walkTo(-w - 20);
   state.interviewed.push(s.number);
   state.justFinished = s.number;
@@ -892,8 +895,11 @@ async function scene12(el, run) {
 const SCENES = { 1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene5, 6: scene6,
                  7: scene7, 8: scene8, 9: scene9, 10: scene10, 11: scene11, 12: scene12 };
 
-const params = new URLSearchParams(location.search);
-const start = Number(params.get("scene")) || 1;
-if (start === 3) { state.current = 1; curtain.classList.add("closed"); }
-if (start >= 4) { fader.style.opacity = 1; }
-goToScene(start);
+// 모든 파일(js/ending.js 포함)을 다 읽은 뒤에 시작해요
+window.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(location.search);
+  const start = Number(params.get("scene")) || 1;
+  if (start === 3) { state.current = 1; curtain.classList.add("closed"); }
+  if (start >= 4) { fader.style.opacity = 1; }
+  goToScene(start);
+});

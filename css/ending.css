@@ -1,0 +1,36 @@
+/* =========================================================
+   ending.css — 엔딩 리뉴얼 디자인 (Claude 담당 파일)
+   ※ 다른 작업은 이 파일을 건드리지 마세요. 공통 디자인은 style.css에서.
+   ========================================================= */
+
+/* ===== 면담 직후 평가 고르기 (Scene3) =====
+   Scene4 생각 말풍선과 같은 디자인. 학생 뒤통수를 가리지 않게 폭 420px */
+.judge {
+  position: absolute; left: 36px; top: 70px; width: 420px; z-index: 25;
+  padding: 20px 26px 22px;
+  background: rgba(255,255,255,.88); backdrop-filter: blur(3px);
+  border: 2.5px solid rgba(43,41,37,.85);
+  border-radius: 28px 34px 30px 26px / 26px 30px 34px 28px;
+  border-bottom-right-radius: 6px;
+  box-shadow: 2px 3px 0 rgba(43,41,37,.18);
+  color: var(--ink);
+  opacity: 0; transform: translateY(24px) scale(.96);
+  transition: opacity .45s cubic-bezier(.2,.7,.3,1), transform .45s cubic-bezier(.2,.7,.3,1);
+}
+.judge.on { opacity: 1; transform: none; }
+.judge .who { display: block; font-size: 16px; font-weight: 700; color: #6b665c; margin-bottom: 2px; }
+.judge b { display: block; font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+.judge-opts { display: flex; flex-direction: column; gap: 10px; }
+.judge-opt {
+  font: inherit; font-size: 20px; line-height: 1.45; text-align: left; color: var(--ink);
+  word-break: keep-all; text-wrap: balance;
+  padding: 11px 16px; background: #fbf8f0; cursor: pointer;
+  border: 2.5px solid var(--ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .3s ease, transform .3s ease, background .2s, color .2s;
+}
+.judge-opt.on { opacity: 1; transform: none; }
+.judge-opt:not(:disabled):hover { background: #efe8d8; transform: translateY(-1px) rotate(-.4deg); }
+.judge-opt.picked { background: var(--ink); color: #fbf8f0; cursor: default; }
+.judge-opt.gone { display: none; }
