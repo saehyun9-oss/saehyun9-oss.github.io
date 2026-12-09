@@ -96,7 +96,7 @@
 .pg { opacity: 0; transition: opacity .5s; }
 .pgraph { height: 0; opacity: 0; transform: translateY(-260px); display: flex; justify-content: center; }
 .pgraph .gg { position: relative; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); flex-shrink: 0; }
-.s-graph .pgraph { height: 290px; opacity: 1; transform: none;
+.s-graph .pgraph { height: 300px; opacity: 1; transform: none;
   transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .3s, height .5s; }
 .s-think .pgraph { height: 0; opacity: 0; transform: scale(.4); transition: all .5s ease; }
 .s-think .pg { opacity: 1; }

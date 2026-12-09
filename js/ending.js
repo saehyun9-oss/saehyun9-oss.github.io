@@ -438,12 +438,13 @@ function idPhoto(n, w, name = true) {
 }
 // 성적 카드 그래프 (카드 그림에서 그래프 부분만)
 function gradeGraph(n, w) {
-  const k = w / 750, bg = `${(-400 * k).toFixed(0)}px ${(-40 * k).toFixed(0)}px/${(1200 * k).toFixed(0)}px ${(560 * k).toFixed(0)}px no-repeat`;
+  // 카드 그림에서 가로 385~1185, 세로 40~548 부분을 보여줘요 (낮은 성적 도장·선이 잘리지 않게 넓힘)
+  const k = w / 800, bg = `${(-385 * k).toFixed(0)}px ${(-40 * k).toFixed(0)}px/${(1200 * k).toFixed(0)}px ${(560 * k).toFixed(0)}px no-repeat`;
   // 도장: Scene2 카드와 같은 자리·같은 그림(stamps.webp)으로, 이미 찍힌 채로 (모양은 css/ending.css의 .gst)
   const px = (v) => (v * k).toFixed(1) + "px";
-  const stamps = student(n).stages.map((g) => `<div class="gst" style="left:${px(g.stamp_center.x - 400 - 52)};top:${px(g.stamp_center.y - 40 - 52)};
+  const stamps = student(n).stages.map((g) => `<div class="gst" style="left:${px(g.stamp_center.x - 385 - 52)};top:${px(g.stamp_center.y - 40 - 52)};
     width:${px(104)};height:${px(104)};background-size:${px(728)} ${px(104)};background-position:${px(-STAMP_ORDER.indexOf(g.grade) * 104)} 0"></div>`).join("");
-  return `<div class="gg" style="width:${w}px;height:${(440 * k).toFixed(0)}px;background:url(assets/cards/line/${pad2(n)}.webp) ${bg},url(assets/cards/template.webp) ${bg}">${stamps}</div>`;
+  return `<div class="gg" style="width:${w}px;height:${(508 * k).toFixed(0)}px;background:url(assets/cards/line/${pad2(n)}.webp) ${bg},url(assets/cards/template.webp) ${bg}">${stamps}</div>`;
 }
 const gradesOf = (s) => s.stages.map((g) => g.grade).join(" → ");
 
