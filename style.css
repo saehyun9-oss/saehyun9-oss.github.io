@@ -474,7 +474,7 @@ html, body { overscroll-behavior: none; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='52'%3E%3Crect x='3' y='2' width='14' height='30' rx='7' fill='%231f2326'/%3E%3Ccircle cx='10' cy='37' r='6' fill='none' stroke='%231f2326' stroke-width='3'/%3E%3C/svg%3E") 34px 0 / 128px 52px repeat-x;
 }
 
-/* Scene10 ③④⑤: 머리 위 말풍선(똑똑·곤란한 말), 땀방울, 삐질 */
+/* Scene10 ③④⑤: 머리 위 말풍선(똑똑·곤란한 말), 땀방울 */
 .say-bub {
   position: absolute; z-index: 12; padding: 10px 22px; white-space: nowrap;
   font-size: 26px; font-weight: 800; color: #2b2925; background: #fbf8f0; border: 3px solid #2b2925;
@@ -486,7 +486,6 @@ html, body { overscroll-behavior: none; }
   border-right: 3px solid #2b2925; border-bottom: 3px solid #2b2925; transform: rotate(45deg) skew(8deg, 8deg);
 }
 .sweat { position: absolute; z-index: 11; opacity: 0; pointer-events: none; }
-.piji { position: absolute; z-index: 11; opacity: 0; font-size: 17px; font-weight: 800; color: #5d8fa8; transform: rotate(12deg); pointer-events: none; }
 
 /* 엔딩 '시간빈곤이란' 화면의 하루 24시간 막대 (js/ending.js에서 써요) */
 .e-d24 { position: absolute; left: 228px; top: 100px; width: 1000px; color: #e8dfcd; }
@@ -518,19 +517,19 @@ html, body { overscroll-behavior: none; }
 /* 제목: 수채 붓글씨 (글꼴 assets/fonts/intro_title.woff2 = 동해독도체) — 붓으로 쓰듯 왼쪽부터 드러나요 */
 @font-face { font-family: "IntroTitle"; src: url(assets/fonts/intro_title.woff2) format("woff2"); font-display: block; }
 /* 제목 자리의 구름 두 개: 제목이 나오기 전에 양옆으로 밀려나요 */
-.intro-cloud { transition: transform 1.8s cubic-bezier(.3,.05,.25,1); }
-.titled .intro-cloud.big { transform: translateX(560px); }
-.titled .intro-cloud.small { transform: translateX(-380px); }
+.intro-cloud { position: absolute; z-index: 1; transition: transform 1.8s cubic-bezier(.3,.05,.25,1); }
+.titled .intro-cloud.big { transform: translateX(600px); }
+.titled .intro-cloud.small { transform: translateX(-420px); }
 .intro-wash {
-  position: absolute; left: 330px; right: 330px; top: 215px; height: 250px; border-radius: 50%;
+  position: absolute; left: 250px; right: 250px; top: 170px; height: 330px; border-radius: 50%;
   background: radial-gradient(ellipse at 50% 55%, rgba(127,208,196,.5), rgba(160,222,212,.25) 45%, transparent 70%);
   filter: blur(18px); opacity: 0; transform: scaleX(.55);
   transition: opacity 1.6s ease, transform 2s cubic-bezier(.2,.8,.3,1);
 }
 .intro-title.on .intro-wash { opacity: 1; transform: none; }
 .intro-title h1 {
-  position: absolute; left: 0; right: 0; top: 215px; margin: 0;
-  font-family: "IntroTitle", "Pretendard", sans-serif; font-size: 210px; font-weight: 400; line-height: 1.1; letter-spacing: .01em;
+  position: absolute; left: 0; right: 0; top: 175px; margin: 0;
+  font-family: "IntroTitle", "Pretendard", sans-serif; font-size: 270px; font-weight: 400; line-height: 1.1; letter-spacing: .01em;
   background: linear-gradient(172deg, #8fd6ca 0%, #4fb3a6 42%, #6fc7ba 68%, #33968a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
   filter: url(#introWC) drop-shadow(0 2px 6px rgba(70,165,151,.18));
@@ -543,7 +542,7 @@ html, body { overscroll-behavior: none; }
   transition: opacity .4s ease .25s, transform 1.6s ease .25s; }
 @keyframes introWrite { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 .intro-start {
-  position: absolute; left: 50%; top: 540px; transform: translate(-50%, 12px); pointer-events: auto;
+  position: absolute; left: 50%; top: 600px; transform: translate(-50%, 12px); pointer-events: auto;
   padding: 14px 54px; font-size: 28px; font-weight: 800; letter-spacing: .18em; color: var(--ink); cursor: pointer;
   background: var(--paper); border: 3px solid var(--ink); border-radius: var(--wobbly); box-shadow: 3px 4px 0 rgba(0,0,0,.18);
   opacity: 0; transition: opacity .7s ease, transform .7s ease, background-color .2s;
