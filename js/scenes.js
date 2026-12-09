@@ -1014,9 +1014,6 @@ async function scene10(el, run) {
   // ⑤ 모두 들어오면: 잠든 교수를 바라보며(왼쪽) 땀방울, 곤란한 말
   const T_ALL = performance.now() + 300;
   await until(T_ALL);
-  // 곤란해하기 시작할 때부터 화면 전체가 아주 천천히 어두워져요 (약 9초에 걸쳐 완전히 검게)
-  fader.style.transition = "opacity 9000ms cubic-bezier(.3,0,.6,1)";
-  fader.style.opacity = 1;
   kids.forEach((k) => k.face("left"));
   const DROP = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 1 C11 8 15 11 15 15 A7 7 0 0 1 1 15 C1 11 5 8 8 1Z" fill="#bfe6f5" stroke="#2b2925" stroke-width="1.8"/></svg>';
   const sweat = kids.map(() => [0, 1].map(() => { const d = html(`<div class="sweat">${DROP}</div>`); el.appendChild(d); return d; }));
@@ -1043,8 +1040,10 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     say(kids[who], text, t1 - t0);
   }
-  // ⑥ 완전히 어두워지면 다음 장면으로
-  await until(T_ALL + 9300);
+  // ⑥ 곤란한 말이 끝나고 복도에 다른 학생들이 오가는 동안 3초에 걸쳐 어두워진 뒤 다음 장면으로
+  await until(T_ALL + 7400);
+  if (!isCurrent(run)) return;
+  await fadeToBlack(3000);
   if (!isCurrent(run)) return;
   goToScene(11);
 }
