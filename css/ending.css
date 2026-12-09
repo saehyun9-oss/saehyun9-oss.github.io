@@ -95,8 +95,8 @@
 .pn { font-size: 21px; font-weight: 700; margin: 10px 0 4px; }
 .pg { opacity: 0; transition: opacity .5s; }
 .pgraph { height: 0; opacity: 0; transform: translateY(-260px); display: flex; justify-content: center; }
-.pgraph .gg { border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); flex-shrink: 0; }
-.s-graph .pgraph { height: 260px; opacity: 1; transform: none;
+.pgraph .gg { position: relative; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); flex-shrink: 0; }
+.s-graph .pgraph { height: 290px; opacity: 1; transform: none;
   transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .3s, height .5s; }
 .s-think .pgraph { height: 0; opacity: 0; transform: scale(.4); transition: all .5s ease; }
 .s-think .pg { opacity: 1; }
@@ -183,3 +183,6 @@
 .e-final { position: absolute; left: 160px; right: 160px; top: 250px; text-align: center; font-size: 32px; line-height: 2; color: #f3efe4; }
 .e-final p { margin: 0; }
 .e-final .strong { margin-top: 40px; font-weight: 800; }
+
+/* 비교 쌍 성적 그래프의 도장: 이미 찍힌 채로 그래프와 함께 나타남 */
+.gst { position: absolute; background: url(../assets/cards/stamps.webp) no-repeat; }

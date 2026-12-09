@@ -510,3 +510,44 @@ html, body { overscroll-behavior: none; }
 .e-d24 .ticks { position: relative; height: 22px; margin-top: 8px; font-size: 14px; color: #a9a294; }
 .e-d24 .ticks span { position: absolute; transform: translateX(-50%); }
 .e-d24 .ticks span:first-child { transform: none; } .e-d24 .ticks span:last-child { transform: translateX(-100%); }
+
+/* Scene0 타이틀 */
+.intro-col { position: absolute; left: 0; top: 0; width: 1456px; will-change: transform; }
+.intro-col img { position: absolute; left: 0; width: 1456px; display: block; }
+.intro-title { position: absolute; inset: 0; z-index: 5; pointer-events: none; text-align: center; }
+/* 제목: 수채 붓글씨 (글꼴 assets/fonts/intro_title.woff2 = 동해독도체) — 붓으로 쓰듯 왼쪽부터 드러나요 */
+@font-face { font-family: "IntroTitle"; src: url(assets/fonts/intro_title.woff2) format("woff2"); font-display: block; }
+/* 제목 자리의 구름 두 개: 제목이 나오기 전에 양옆으로 밀려나요 */
+.intro-cloud { transition: transform 1.8s cubic-bezier(.3,.05,.25,1); }
+.titled .intro-cloud.big { transform: translateX(560px); }
+.titled .intro-cloud.small { transform: translateX(-380px); }
+.intro-wash {
+  position: absolute; left: 330px; right: 330px; top: 215px; height: 250px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, rgba(127,208,196,.5), rgba(160,222,212,.25) 45%, transparent 70%);
+  filter: blur(18px); opacity: 0; transform: scaleX(.55);
+  transition: opacity 1.6s ease, transform 2s cubic-bezier(.2,.8,.3,1);
+}
+.intro-title.on .intro-wash { opacity: 1; transform: none; }
+.intro-title h1 {
+  position: absolute; left: 0; right: 0; top: 215px; margin: 0;
+  font-family: "IntroTitle", "Pretendard", sans-serif; font-size: 210px; font-weight: 400; line-height: 1.1; letter-spacing: .01em;
+  background: linear-gradient(172deg, #8fd6ca 0%, #4fb3a6 42%, #6fc7ba 68%, #33968a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: url(#introWC) drop-shadow(0 2px 6px rgba(70,165,151,.18));
+  -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%); mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0;
+  opacity: 0; transform: translateY(10px);
+}
+.intro-title.on h1 { opacity: 1; transform: none; animation: introWrite 1.9s cubic-bezier(.45,.1,.35,1) .25s both;
+  transition: opacity .4s ease .25s, transform 1.6s ease .25s; }
+@keyframes introWrite { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.intro-start {
+  position: absolute; left: 50%; top: 540px; transform: translate(-50%, 12px); pointer-events: auto;
+  padding: 14px 54px; font-size: 28px; font-weight: 800; letter-spacing: .18em; color: var(--ink); cursor: pointer;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--wobbly); box-shadow: 3px 4px 0 rgba(0,0,0,.18);
+  opacity: 0; transition: opacity .7s ease, transform .7s ease, background-color .2s;
+}
+.intro-start.on { opacity: 1; transform: translate(-50%, 0); animation: introPulse 2.2s ease-in-out .8s infinite; }
+.intro-start:hover { background: #fff; }
+@keyframes introPulse { 50% { box-shadow: 3px 4px 0 rgba(0,0,0,.18), 0 0 0 10px rgba(143,184,203,.25); } }

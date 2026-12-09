@@ -7,6 +7,72 @@
 const A = "assets/";
 
 /* =========================================================
+   Scene0 타이틀 (교실 → 위로 휙 → 학교 → 하늘 → "AI와 시간" + START)
+   세로로 긴 한 장: 위에 학교 그림(1456×2912), 그 아래에 교실 그림(1456×816)
+   ========================================================= */
+async function scene0(el, run) {
+  const SCHOOL_H = 2912, ROOM_H = 816;
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_classroom.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
+  el.style.background = "#fff";
+  const col = html(`<div class="intro-col">
+      <img src="${A}bg/intro_school.webp" style="top:0;height:${SCHOOL_H}px" alt="">
+      <img src="${A}bg/intro_classroom.webp" style="top:${SCHOOL_H}px;height:${ROOM_H}px" alt="">
+      <img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;top:73px;width:698px" alt="">
+      <img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;top:541px;width:243px" alt="">
+    </div>`);
+  const title = html(`<div class="intro-title">
+      <svg width="0" height="0" style="position:absolute"><filter id="introWC"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+      <div class="intro-wash"></div><h1>Ai와 시간</h1>
+      <button class="intro-start clickable" type="button">START</button></div>`);
+  el.append(col, title);
+  const camTo = (y) => (col.style.transform = `translateY(${-y}px)`);   // y = 화면 맨 위가 보는 그림 위치
+
+  // ① 교실이 나타나요
+  camTo(SCHOOL_H);
+  fader.style.transition = "none"; fader.style.opacity = 1;
+  await wait(30);
+  await fadeFromBlack(1000);
+  await wait(1300);
+  if (!isCurrent(run)) return;
+
+  // ② 살짝 내려앉았다가 → 위로 휙 → 학교를 지나 계속 → 맨 위 흰 하늘에서 부드럽게 멈춤
+  await new Promise((done) => {
+    const DIP = 260, DUR = 6800, t0 = performance.now();
+    const f = (t) => {
+      if (!isCurrent(run)) return done();
+      const ms = t - t0;
+      if (ms < DIP) {                                            // 준비 동작: 12px 아래로
+        camTo(SCHOOL_H + 12 * Math.sin((ms / DIP) * Math.PI / 2));
+      } else {
+        const u = Math.min(1, (ms - DIP) / DUR);
+        const e = 1 - Math.pow(1 - u, 4);                         // 처음에 확 빠르고 끝에서 천천히
+        camTo((SCHOOL_H + 12) * (1 - e));
+        col.style.filter = u < 0.12 ? `blur(${(2.5 * (1 - u / 0.12)).toFixed(2)}px)` : "";   // 휙 지나가는 잔상
+        if (u >= 1) return done();
+      }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  if (!isCurrent(run)) return;
+
+  // ③ 제목 → START
+  await wait(300);
+  el.classList.add("titled");            // 구름이 양옆으로 밀려나요
+  await wait(500);
+  title.classList.add("on");
+  await wait(1400);
+  const btn = $(".intro-start", title);
+  btn.classList.add("on");
+  await new Promise((r) => (btn.onclick = (e) => { e.stopPropagation(); r(); }));
+  if (!isCurrent(run)) return;
+  btn.disabled = true;
+  await fadeToBlack(900);
+  goToScene(1);                         // Scene1은 검은 화면에서 시작해요
+  fader.style.transition = "none"; fader.style.opacity = 0;
+}
+
+/* =========================================================
    Scene1 도입부
    ========================================================= */
 async function scene1(el, run) {
@@ -1044,13 +1110,13 @@ async function scene12(el, run) {
    주소 끝에 ?scene=5 처럼 붙이면 그 장면부터 볼 수 있어요 (확인용).
    Scene3은 학생이 필요해서 ?scene=3 이면 1번 학생으로 시작해요.
    ========================================================= */
-const SCENES = { 1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene5, 6: scene6,
+const SCENES = { 0: scene0, 1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene5, 6: scene6,
                  7: scene7, 8: scene8, 9: scene9, 10: scene10, 11: scene11, 12: scene12 };
 
 // 모든 파일(js/ending.js 포함)을 다 읽은 뒤에 시작해요
 window.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(location.search);
-  const start = Number(params.get("scene")) || 1;
+  const start = params.has("scene") ? Number(params.get("scene")) || 0 : 0;   // 주소에 없으면 타이틀(Scene0)부터
   if (start === 3) { state.current = 1; curtain.classList.add("closed"); }
   if (start >= 4) { fader.style.opacity = 1; }
   goToScene(start);
