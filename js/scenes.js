@@ -7,61 +7,73 @@
 const A = "assets/";
 
 /* =========================================================
-   Scene0 타이틀 (교실 → 위로 휙 → 학교 → 하늘 → "AI와 시간" + START)
-   세로로 긴 한 장: 위에 학교 그림(1456×2912), 그 아래에 교실 그림(1456×816)
+   Scene0 타이틀 (교실 → 땅 → 학교 → 하늘 → "Ai와 시간" + START)
+   세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅+교실 그림 1576  = 5388px
+   구름 두 개는 따로 떼어 낸 그림이라 조금 느리게 따라 올라오고, 제목 전에 양옆으로 밀려나요
    ========================================================= */
+// 카메라 키프레임 [시간(초), 화면 맨 위가 보는 위치(px), 속도(px/초, 위로 = 음수)] — 사이를 부드럽게 이어요
+const INTRO_CAM = [
+  [0, 4572, 0], [1.6, 4572, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
+  [3.3, 4200, -450],                // 교실 → 땅: 천천히 출발
+  [4.2, 2900, -900],                // 땅: 확 빠르게 통과
+  [5.8, 700, -1800],                // 학교를 지나 하늘로: 점점 빠르게
+  [6.6, 0, 0],                      // 맨 위 흰 하늘에서 부드럽게 멈춤
+];
+function introCam(t) {
+  const K = INTRO_CAM;
+  if (t <= K[0][0]) return [K[0][1], 0];
+  if (t >= K[K.length - 1][0]) return [K[K.length - 1][1], 0];
+  let i = 0; while (t > K[i + 1][0]) i++;
+  const [t0, p0, v0] = K[i], [t1, p1, v1] = K[i + 1], h = t1 - t0, u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+  const y = (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * h * v0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * h * v1;
+  const v = ((6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * h * v0 + (-6 * u2 + 6 * u) * p1 + (3 * u2 - 2 * u) * h * v1) / h;
+  return [y, v];
+}
 async function scene0(el, run) {
-  const SCHOOL_H = 2912, ROOM_H = 816;
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_classroom.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
+  const SKY = 900, SCHOOL_H = 2912;
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
   el.style.background = "#fff";
   const col = html(`<div class="intro-col">
-      <img src="${A}bg/intro_school.webp" style="top:0;height:${SCHOOL_H}px" alt="">
-      <img src="${A}bg/intro_classroom.webp" style="top:${SCHOOL_H}px;height:${ROOM_H}px" alt="">
-      <img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;top:73px;width:698px" alt="">
-      <img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;top:541px;width:243px" alt="">
+      <img src="${A}bg/intro_school.webp" style="top:${SKY}px;height:${SCHOOL_H}px" alt="">
+      <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H}px;height:1576px" alt="">
     </div>`);
+  const clouds = [[html(`<img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;width:698px" alt="">`), 73],
+                  [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
   const title = html(`<div class="intro-title">
       <svg width="0" height="0" style="position:absolute"><filter id="introWC"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
       <div class="intro-wash"></div><h1>Ai와 시간</h1>
       <button class="intro-start clickable" type="button">START</button></div>`);
-  el.append(col, title);
-  const camTo = (y) => (col.style.transform = `translateY(${-y}px)`);   // y = 화면 맨 위가 보는 그림 위치
+  el.append(col, ...clouds.map(([c]) => c), title);
+  const camTo = (y, v = 0) => {
+    col.style.transform = `translateY(${-y}px)`;
+    const blur = Math.max(0, Math.abs(v) - 900) / 600 * 1.6;                 // 아주 빠를 때만 살짝 흐려짐(잔상)
+    col.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+    clouds.forEach(([c, top]) => (c.style.top = top - y * 0.82 + "px"));     // 구름은 조금 느리게(깊이감)
+  };
 
-  // ① 교실이 나타나요
-  camTo(SCHOOL_H);
+  // ① 교실이 밝아지며 나타나고 → 땅 → 학교 → 하늘 (약 6.6초)
+  camTo(INTRO_CAM[0][1]);
   fader.style.transition = "none"; fader.style.opacity = 1;
   await wait(30);
-  await fadeFromBlack(1000);
-  await wait(1300);
-  if (!isCurrent(run)) return;
-
-  // ② 살짝 내려앉았다가 → 위로 휙 → 학교를 지나 계속 → 맨 위 흰 하늘에서 부드럽게 멈춤
+  fadeFromBlack(900);
   await new Promise((done) => {
-    const DIP = 260, DUR = 6800, t0 = performance.now();
-    const f = (t) => {
+    const t0 = performance.now(), END = INTRO_CAM[INTRO_CAM.length - 1][0];
+    const f = (now) => {
       if (!isCurrent(run)) return done();
-      const ms = t - t0;
-      if (ms < DIP) {                                            // 준비 동작: 12px 아래로
-        camTo(SCHOOL_H + 12 * Math.sin((ms / DIP) * Math.PI / 2));
-      } else {
-        const u = Math.min(1, (ms - DIP) / DUR);
-        const e = 1 - Math.pow(1 - u, 4);                         // 처음에 확 빠르고 끝에서 천천히
-        camTo((SCHOOL_H + 12) * (1 - e));
-        col.style.filter = u < 0.12 ? `blur(${(2.5 * (1 - u / 0.12)).toFixed(2)}px)` : "";   // 휙 지나가는 잔상
-        if (u >= 1) return done();
-      }
-      requestAnimationFrame(f);
+      const t = (now - t0) / 1000;
+      camTo(...introCam(t));
+      t < END ? requestAnimationFrame(f) : done();
     };
     requestAnimationFrame(f);
   });
   if (!isCurrent(run)) return;
 
-  // ③ 제목 → START
-  await wait(300);
-  el.classList.add("titled");            // 구름이 양옆으로 밀려나요
-  await wait(500);
+  // ② 구름이 양옆으로 → 제목 → START
+  await wait(200);
+  el.classList.add("titled");
+  await wait(700);
   title.classList.add("on");
-  await wait(1400);
+  await wait(2100);
   const btn = $(".intro-start", title);
   btn.classList.add("on");
   await new Promise((r) => (btn.onclick = (e) => { e.stopPropagation(); r(); }));
@@ -852,15 +864,14 @@ async function scene10(el, run) {
   await Promise.all(entered);
   if (!isCurrent(run)) return;
 
-  // ⑤ 모두 들어오면: 잠든 교수를 바라보며(왼쪽) 땀 삐질, 곤란한 말
+  // ⑤ 모두 들어오면: 잠든 교수를 바라보며(왼쪽) 땀방울, 곤란한 말
   const T_ALL = performance.now() + 300;
   await until(T_ALL);
   kids.forEach((k) => k.face("left"));
   const DROP = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 1 C11 8 15 11 15 15 A7 7 0 0 1 1 15 C1 11 5 8 8 1Z" fill="#bfe6f5" stroke="#2b2925" stroke-width="1.8"/></svg>';
   const sweat = kids.map(() => [0, 1].map(() => { const d = html(`<div class="sweat">${DROP}</div>`); el.appendChild(d); return d; }));
-  const piji = kids.map(() => { const d = html(`<div class="piji">삐질</div>`); el.appendChild(d); return d; });
   const cl = (v) => Math.max(0, Math.min(1, v));
-  const fidget = (t) => {                              // 제자리에서 살짝 들썩 + 땀방울
+  const fidget = (t) => {                              // 제자리에서 살짝 들썩 + 땀방울(물방울만)
     if (!isCurrent(run)) return;
     kids.forEach((k, i) => {
       const t0 = T_ALL + i * 350;
@@ -873,9 +884,6 @@ async function scene10(el, run) {
         d.style.top = k.footY - k.height + k.height * 0.13 + ph * 22 + "px";
         d.style.opacity = ph < 0.15 ? ph / 0.15 : 1 - (ph - 0.15) / 0.85;
       });
-      piji[i].style.opacity = i % 2 === 0 ? cl((t - t0 - 300) / 300) : 0;
-      piji[i].style.left = k.cx + k.width * 0.2 + "px";
-      piji[i].style.top = k.footY - k.height - 6 + "px";
     });
     requestAnimationFrame(fidget);
   };
