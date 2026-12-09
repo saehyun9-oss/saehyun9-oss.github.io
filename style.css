@@ -139,8 +139,8 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 .card-slot.thud .card-inner { animation: thud .18s ease-out; }
 @keyframes thud { 40% { transform: scale(.55) translateY(3px); } }
 .card-name {
-  top: 446px !important; left: 62px !important; width: 280px; text-align: center;
-  font-size: 36px; font-weight: 600; color: var(--ink); opacity: 0; transition: opacity .6s;
+  top: 456px !important; left: 62px !important; width: 280px; text-align: center;
+  font-size: 36px; font-weight: 600; line-height: 1.2; color: var(--ink); opacity: 0; transition: opacity .6s;
 }
 .card-name.show { opacity: 1; }
 .card-slot.ready:not(.done) { cursor: pointer; }
