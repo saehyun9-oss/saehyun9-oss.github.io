@@ -395,3 +395,34 @@ html, body { overscroll-behavior: none; }
   white-space: normal; word-break: keep-all;
   width: max-content; max-width: 520px; line-height: 1.45;
 }
+
+/* ===== 커튼: 그림 대신 코드로 그린 천 ===== */
+/* 무대와 커튼이 절대 밀리지(스크롤되지) 않게 */
+#stage, #curtain { overflow: clip; }
+#curtain .cloth.left,
+#curtain .cloth.right {
+  background: none;
+  height: 850px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 18px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='20'%3E%3Cpath d='M0 0H190V7C160 19 125 20 95 12S35 1 0 9Z'/%3E%3C/svg%3E") bottom / 190px 20px repeat-x;
+          mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 18px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='20'%3E%3Cpath d='M0 0H190V7C160 19 125 20 95 12S35 1 0 9Z'/%3E%3C/svg%3E") bottom / 190px 20px repeat-x;
+}
+#curtain .cloth::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 26px; bottom: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(40, 50, 45, .07), rgba(40, 50, 45, 0) 18%),
+    repeating-linear-gradient(90deg, rgba(60, 70, 62, 0) 0, rgba(60, 70, 62, .05) 120px, rgba(60, 70, 62, 0) 230px),
+    repeating-linear-gradient(90deg, #f8f8f5 0, #f6f7f3 56px, #e8ebe6 104px, #f4f5f2 128px, #f8f8f5 154px);
+}
+#curtain .cloth.left::after  { box-shadow: inset -10px 0 14px -10px rgba(40, 50, 45, .28); }
+#curtain .cloth.right::after { box-shadow: inset 10px 0 14px -10px rgba(40, 50, 45, .28); }
+#curtain .cloth::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='52'%3E%3Crect x='3' y='2' width='14' height='30' rx='7' fill='%231f2326'/%3E%3Ccircle cx='10' cy='37' r='6' fill='none' stroke='%231f2326' stroke-width='3'/%3E%3C/svg%3E") 34px 0 / 128px 52px repeat-x;
+}
