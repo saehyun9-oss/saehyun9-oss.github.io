@@ -27,6 +27,7 @@ const SOUNDS = {
   "intro-whoosh": "assets/sfx/intro-whoosh.mp3",
   "title-brush":  "assets/sfx/title-brush.mp3",
   "start-click":  "assets/sfx/start-click.mp3",
+  "classroom-chatter": "assets/sfx/classroom-chatter.mp3",   // 도입부 교실 웅성웅성
   // ── 공통 말풍선 ──
   "bubble-pop":   "assets/sfx/bubble-pop.mp3",
   // ── Scene2 카드 ──
@@ -45,7 +46,10 @@ const SOUNDS = {
   "window-close": "assets/sfx/window-close.mp3",
   "msg-ping":     "assets/sfx/msg-ping.mp3",
   // ── Scene6·8 복도 ──
-  "step":         "assets/sfx/step.mp3",
+  "step":         "assets/sfx/step.mp3",            // 어른 발소리 (교수·Scene10 경쟁자)
+  "step-kid":     "assets/sfx/step-kid.mp3",        // 학생 발소리 (Scene3·Scene10 학생들)
+  // ── Scene7 학과장 ──
+  "boss-anger":   "assets/sfx/boss-anger.mp3",      // 학과장이 일어나 화낼 때
   "skip-click":   "assets/sfx/skip-click.mp3",
   // ── Scene10 밤샘 ──
   "clock-tick":   "assets/sfx/clock-tick.mp3",
