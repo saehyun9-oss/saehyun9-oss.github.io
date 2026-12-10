@@ -44,6 +44,10 @@
 
 /* ----- 전체 화면 층 ----- */
 .e-full, .e-screen { position: absolute; inset: 0; }
+/* 빈 전체화면 층이 그래프 화면의 작은 사진(마우스 올리기)을 가리지 않게 */
+.e-full { pointer-events: none; }
+.e-full .e-screen.on { pointer-events: auto; }
+.e-extra, .e-labels, .e-crowd, .e-crowd24 { pointer-events: none; }
 .e-screen { opacity: 0; transition: opacity .6s ease; }
 .e-screen.on { opacity: 1; }
 .e-screen.dark { background: #1d1c1a; }
@@ -76,16 +80,36 @@
 
 /* ----- 화면 1. 당신의 평가 (한 화면 10명, 11번째부터 아랫줄) ----- */
 .yours-wrap { position: absolute; left: 0; top: 0; width: 1456px; transition: transform .9s cubic-bezier(.3,.7,.3,1); }
-.yours { position: absolute; left: 70px; top: 120px; width: 1316px; display: grid;
-  grid-template-columns: repeat(5, 1fr); grid-auto-rows: 290px; gap: 20px; }
+.yours { position: absolute; left: 70px; top: 148px; width: 1316px; display: grid;
+  grid-template-columns: repeat(5, 1fr); grid-auto-rows: 290px; gap: 8px 20px; }
+/* 제목을 왼쪽 위 진행 상황 표시보다 아래로 */
+.yours-wrap .e-h { top: 66px; }
 .yc { text-align: center; }
 .yc .idp .nm { font-size: 18px; font-weight: 700; color: #f3efe4; margin-top: 6px; }
 .yc q { display: block; max-width: 230px; margin: 6px auto 0; font-size: 16px; line-height: 1.45; color: #e8dfcd;
   quotes: none; text-wrap: balance; opacity: 0; transition: opacity .5s; }
 .yc q.on { opacity: 1; }
+/* 평가가 적히면: 사진이 흐려지고(편견을 고른 학생은 종이색 흑백), 사진 위에 판단 도장 */
+.yc .idp { position: relative; }
+.yc .idp .ph { transition: filter .6s ease; }
+.yc.judged .idp .ph { filter: contrast(.75) brightness(1.18) blur(2.2px); }
+.yc.judged.mono .idp .ph { filter: grayscale(1) sepia(.38) contrast(.72) brightness(1.18) blur(2.2px); }
+.jst { position: absolute; left: 50%; top: 56px; white-space: nowrap; padding: 6px 13px;
+  font-size: 21px; font-weight: 900; letter-spacing: .03em; color: #ff1e10;
+  border: 6px double #ff1e10; border-radius: 10px 13px 9px 12px; background: rgba(255,255,255,.2);
+  transform: translateX(-50%) rotate(-8deg); opacity: 0; pointer-events: none; }
+.jst.f { color: #1d5bff; border-color: #1d5bff; }
+.yc.judged .jst { animation: jstHit .22s ease-out .35s forwards; }
+.yc.judged.now .jst { animation-delay: 0s; }
+@keyframes jstHit { from { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.5); }
+                    to   { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); } }
 .yours-screen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(47,45,41,0), #2f2d29 75%); transition: opacity .6s; }
 .yours-screen.scrolled::after { opacity: 0; }
+/* 아래로 넘긴 뒤: 맨 위로 올라간 윗줄 글이 진행 상황 표시와 겹쳐 보이지 않게 위쪽을 어둡게 */
+.yours-screen::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 120px; pointer-events: none;
+  background: linear-gradient(to top, rgba(47,45,41,0), #2f2d29 55%); opacity: 0; transition: opacity .6s; }
+.yours-screen.scrolled::before { opacity: 1; }
 .scroll-hint { position: absolute; z-index: 2; left: 0; width: 1456px; bottom: 26px; text-align: center;
   font-size: 22px; font-weight: 700; color: #e3a07f; transition: opacity .4s; }
 
@@ -93,7 +117,10 @@
 .ps { position: absolute; top: 130px; width: 520px; text-align: center; }
 .ps.l { left: 80px; } .ps.r { right: 80px; }
 .pn { font-size: 21px; font-weight: 700; margin: 10px 0 4px; }
-.pg { opacity: 0; transition: opacity .5s; }
+.pn { margin-bottom: 0; }
+/* 성적은 이름 아래 줄에 따로 (이름은 늘 사진 정가운데) */
+.pg { display: block; min-height: 26px; margin: 2px 0 4px; font-size: 19px; font-weight: 700; color: #d6cfbf;
+  opacity: 0; transition: opacity .5s; }
 .pgraph { height: 0; opacity: 0; transform: translateY(-260px); display: flex; justify-content: center; }
 .pgraph .gg { position: relative; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); flex-shrink: 0; }
 .s-graph .pgraph { height: 300px; opacity: 1; transform: none;
@@ -112,6 +139,12 @@
   background: rgba(255,255,255,.07); text-wrap: balance;
   opacity: 0; transform: translateY(12px); transition: opacity .5s .15s, transform .5s .15s; }
 .s-quote .pquote { opacity: 1; transform: none; }
+/* 그런데, 다음에 가운데 아래 질문 한 줄 (위 글과 여백을 두고 화면 아래쪽에) */
+.pask { position: absolute; left: 0; width: 1456px; top: 680px; text-align: center;
+  font-size: 30px; font-weight: 800; color: #f3efe4;
+  opacity: 0; transform: translateY(12px); transition: opacity .6s .7s, transform .6s .7s; }
+.pask small { display: block; margin-top: 8px; font-size: 18px; font-weight: 500; color: #b8b0a0; }
+.s-quote .pask { opacity: 1; transform: none; }
 
 /* ----- 그래프 층: 왼쪽 글 패널 고정 + 오른쪽 그래프 ----- */
 .e-chart { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; overflow: hidden; }
@@ -131,6 +164,23 @@
 .e-p .txt { font-size: 31px; font-weight: 700; line-height: 1.45; text-wrap: balance; }
 .e-p .note { margin-top: 26px; font-size: 19px; line-height: 1.55; color: #d6cfbf; }
 .e-p .note .idp { margin: 0 12px 0 0; }
+/* 그래프 화면 왼쪽 아래 작은 학생 정보 */
+.mini { position: relative; display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.mini .idp { margin: 0; cursor: help; }
+.mini .mn { display: flex; align-items: center; gap: 8px; height: 22px; }
+.mini .mn b { font-size: 19px; color: #f3efe4; }
+.mini .tc { padding: 2px 9px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #2b2925; background: #e3a07f; white-space: nowrap; }
+.mg { display: block; margin-top: 5px; background: #f7f4ec; border-radius: 5px; }
+.mg polyline { fill: none; stroke: #d92b20; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mg circle { fill: #d92b20; }
+.mg text { font-size: 10.5px; font-weight: 800; fill: #d92b20; text-anchor: middle; }
+.mini .tip { position: absolute; left: 310px; top: 0; width: 180px; padding: 10px 14px; z-index: 5;
+  background: #fbf8f0; color: #2b2925; font-size: 17px; font-weight: 700; line-height: 1.4; text-wrap: balance;
+  border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; transform: translateX(-6px);
+  transition: opacity .25s, transform .25s; pointer-events: none; }
+.mini .tip::before { content: ""; position: absolute; left: -8px; top: 22px; border: 8px solid transparent; border-left: 0; border-right-color: #fbf8f0; }
+.mini .tip:empty { display: none; }
+.mini .idp:hover ~ .tip { opacity: 1; transform: none; }
 .e-p .quote { font-size: 22px; color: #f3efe4; }
 .e-p-q { margin-top: 26px; font-size: 30px; font-weight: 800; opacity: 0; transition: opacity .6s; }
 .e-p-q.on { opacity: 1; }
