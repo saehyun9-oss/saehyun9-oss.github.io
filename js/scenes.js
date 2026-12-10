@@ -898,9 +898,9 @@ async function scene10(el, run) {
   show(profSleep, 800); await show(profChairSide, 800);
   hide(clock, 800);
   (async () => {
-    const sizes = [46, 38, 30];
+    const sizes = [26, 34, 42];                         // 머리 가까이는 작게, 멀어질수록 크게
     for (let i = 0; isCurrent(run); i++) {
-      const z = html(`<div class="zzz" style="left:${852 + (i % 3) * 16}px;top:${282 - (i % 3) * 30}px;font-size:${sizes[i % 3]}px">Z</div>`);
+      const z = html(`<div class="zzz" style="left:${1000 + (i % 3) * 30}px;top:${214 - (i % 3) * 34}px;font-size:${sizes[i % 3]}px">Z</div>`);
       el.appendChild(z);
       z.classList.add("go");
       if (i % 6 === 0) SFX.play("snore", { volume: 0.6 });      // Z 여섯 개마다 한 번 쿠울-
