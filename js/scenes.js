@@ -54,9 +54,8 @@ async function scene0(el, run) {
   const title = html(`<div class="intro-title">
       <h1><span class="ln">${chars("당신의 하루는")}</span><span class="ln">${chars("24시간이 아니다.")}</span></h1>
       <i class="intro-rule"></i>
-      <button class="intro-start clickable" type="button">${chars("시작하기")}</button></div>`);
+      <button class="intro-start clickable" type="button">START</button></div>`);
   title.querySelectorAll("h1 span span").forEach((s, i) => (s.style.transitionDelay = `${0.15 + i * 0.07}s`));
-  title.querySelectorAll(".intro-start span").forEach((s, i) => (s.style.transitionDelay = `${i * 0.06}s`));
   el.append(col, room, ...clouds.map(([c]) => c), title);
 
   // 카메라: 배율 s와, 화면 왼쪽 위가 보는 세상 위치(X, Y)
@@ -106,7 +105,7 @@ async function scene0(el, run) {
   if (!isCurrent(run)) return;
   el.onmousemove = null; room.style.display = "none";   // 교실은 이제 안 보여서 숨겨요
 
-  // ② 구름이 양옆으로 → 제목(한 글자씩 또렷해짐) → 시작하기
+  // ② 구름이 양옆으로 → 제목(한 글자씩 또렷해짐) → START
   await wait(150);
   el.classList.add("titled");
   await wait(600);
