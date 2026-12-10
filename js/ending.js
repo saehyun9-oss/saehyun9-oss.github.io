@@ -631,7 +631,7 @@ async function endingScene11(el, run) {
       await stagger([...scr.querySelectorAll(".yc q")], 220, "text-in");
       if (met.length > 10) {
         await next();
-        scr.querySelector(".yours-wrap").style.transform = `translateY(-${Math.ceil((met.length - 10) / 5) * 310}px)`;
+        scr.querySelector(".yours-wrap").style.transform = `translateY(-${Math.ceil((met.length - 10) / 5) * 298}px)`;
         scr.querySelector(".scroll-hint").style.opacity = 0; scr.classList.add("scrolled");
       }
       await next();
@@ -641,7 +641,7 @@ async function endingScene11(el, run) {
     for (const pair of pairs) {
       const P = PAIRS[pair.id], L = pair.left, R = pair.right;
       const side = (s, cls) => `<div class="ps ${cls}">${idPhoto(s.number, 190, false)}
-          <p class="pn">${s.name_ko}<span class="pg"> · ${gradesOf(s)}</span></p>
+          <p class="pn">${s.name_ko}</p><p class="pg">${gradesOf(s)}</p>
           <div class="pgraph">${gradeGraph(s.number, 430)}</div>
           <div class="pthink"><span>면담 때 당신의 생각</span>${state.judgments[s.number]?.text || ""}</div>
           <div class="pquote">“${QUOTES[pair.id][s.number] || ""}”</div></div>`;

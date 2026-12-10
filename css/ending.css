@@ -76,8 +76,10 @@
 
 /* ----- 화면 1. 당신의 평가 (한 화면 10명, 11번째부터 아랫줄) ----- */
 .yours-wrap { position: absolute; left: 0; top: 0; width: 1456px; transition: transform .9s cubic-bezier(.3,.7,.3,1); }
-.yours { position: absolute; left: 70px; top: 120px; width: 1316px; display: grid;
-  grid-template-columns: repeat(5, 1fr); grid-auto-rows: 290px; gap: 20px; }
+.yours { position: absolute; left: 70px; top: 148px; width: 1316px; display: grid;
+  grid-template-columns: repeat(5, 1fr); grid-auto-rows: 290px; gap: 8px 20px; }
+/* 제목을 왼쪽 위 진행 상황 표시보다 아래로 */
+.yours-wrap .e-h { top: 66px; }
 .yc { text-align: center; }
 .yc .idp .nm { font-size: 18px; font-weight: 700; color: #f3efe4; margin-top: 6px; }
 .yc q { display: block; max-width: 230px; margin: 6px auto 0; font-size: 16px; line-height: 1.45; color: #e8dfcd;
@@ -93,7 +95,10 @@
 .ps { position: absolute; top: 130px; width: 520px; text-align: center; }
 .ps.l { left: 80px; } .ps.r { right: 80px; }
 .pn { font-size: 21px; font-weight: 700; margin: 10px 0 4px; }
-.pg { opacity: 0; transition: opacity .5s; }
+.pn { margin-bottom: 0; }
+/* 성적은 이름 아래 줄에 따로 (이름은 늘 사진 정가운데) */
+.pg { display: block; min-height: 26px; margin: 2px 0 4px; font-size: 19px; font-weight: 700; color: #d6cfbf;
+  opacity: 0; transition: opacity .5s; }
 .pgraph { height: 0; opacity: 0; transform: translateY(-260px); display: flex; justify-content: center; }
 .pgraph .gg { position: relative; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.5); flex-shrink: 0; }
 .s-graph .pgraph { height: 300px; opacity: 1; transform: none;
