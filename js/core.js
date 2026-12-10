@@ -98,17 +98,17 @@ async function fadeFromBlack(ms = 900) {
   fader.style.opacity = 0;
   await wait(ms);
 }
-// 닫힐 때: 봉이 먼저 내려오고(0.35초) → 커튼이 밀려 들어와요(0.95초)
+// 닫힐 때: 양옆에서 커튼이 밀려 들어와요(0.95초)
 async function curtainClose() {
   SFX.play("curtain");
   curtain.classList.add("closed");
-  await wait(1350);
+  await wait(1000);
 }
-// 열릴 때: 커튼이 먼저 화면 밖으로 나가고(0.95초) → 봉이 위로 훅 밀려 올라가요(0.3초)
+// 열릴 때: 커튼이 양옆 화면 밖으로 밀려 나가요(0.95초)
 async function curtainOpen() {
   SFX.play("curtain");
   curtain.classList.remove("closed");
-  await wait(1300);
+  await wait(1000);
 }
 
 let sceneRun = 0;               // 장면이 바뀌면 숫자가 올라가요 (오래된 동작을 멈추는 데 써요)

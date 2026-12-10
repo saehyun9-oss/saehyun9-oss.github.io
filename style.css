@@ -42,24 +42,17 @@ body, button, input { font-family: "Pretendard", sans-serif; }
   opacity: 0; pointer-events: none; z-index: 60;
 }
 #curtain { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+/* 커튼: 물감 질감 그림(assets/curtain/cloth_watercolor.webp, 왼쪽·오른쪽 천이 한 장에). 봉 없이 고리가 화면 맨 위부터 보여요 */
 #curtain .cloth {
-  position: absolute; top: 4px; width: 770px; height: 822px;
-  background: url(assets/curtain/cloth.webp) no-repeat;
-  background-size: 1540px 822px;
+  position: absolute; top: 0; width: 770px; height: 840px;
+  background: url(assets/curtain/cloth_watercolor.webp) no-repeat;
+  background-size: 1540px 840px;
   transition: transform 0.95s cubic-bezier(.6,.05,.3,1);
-  filter: drop-shadow(0 6px 10px rgba(0,0,0,.25));
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.18));
 }
 #curtain .cloth.left  { left: -14px; background-position: 0 0;      transform: translateX(-102%) scaleX(.6); transform-origin: left; }
 #curtain .cloth.right { right: -14px; background-position: -770px 0; transform: translateX(102%) scaleX(.6); transform-origin: right; }
 #curtain.closed .cloth { transform: none; }
-#curtain .rod {
-  position: absolute; left: -10px; right: -10px; top: 0; height: 14px;
-  background: #1f2326; border-radius: 7px;
-  transform: translateY(-30px);
-  transition: transform .3s cubic-bezier(.55,-.5,.85,.4) .95s;   /* 열릴 때: 커튼이 다 나간 뒤 위로 훅 */
-}
-#curtain.closed .rod { transform: none; transition: transform .35s ease-out; }   /* 닫힐 때: 봉이 먼저 내려옴 */
-#curtain.closed .cloth { transition-delay: .35s; }                               /* 봉이 내려온 다음 커튼이 밀려 옴 */
 #curtain.closed { pointer-events: auto; }
 
 /* ===== 클릭 안내 ===== */
@@ -458,36 +451,8 @@ html, body { overscroll-behavior: none; }
   width: max-content; max-width: 520px; line-height: 1.45;
 }
 
-/* ===== 커튼: 그림 대신 코드로 그린 천 ===== */
 /* 무대와 커튼이 절대 밀리지(스크롤되지) 않게 */
 #stage, #curtain { overflow: clip; }
-#curtain .cloth.left,
-#curtain .cloth.right {
-  background: none;
-  height: 850px;
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 18px) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='20'%3E%3Cpath d='M0 0H190V7C160 19 125 20 95 12S35 1 0 9Z'/%3E%3C/svg%3E") bottom / 190px 20px repeat-x;
-          mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 18px) no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='20'%3E%3Cpath d='M0 0H190V7C160 19 125 20 95 12S35 1 0 9Z'/%3E%3C/svg%3E") bottom / 190px 20px repeat-x;
-}
-#curtain .cloth::after {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 26px; bottom: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(40, 50, 45, .07), rgba(40, 50, 45, 0) 18%),
-    repeating-linear-gradient(90deg, rgba(60, 70, 62, 0) 0, rgba(60, 70, 62, .05) 120px, rgba(60, 70, 62, 0) 230px),
-    repeating-linear-gradient(90deg, #f8f8f5 0, #f6f7f3 56px, #e8ebe6 104px, #f4f5f2 128px, #f8f8f5 154px);
-}
-#curtain .cloth.left::after  { box-shadow: inset -10px 0 14px -10px rgba(40, 50, 45, .28); }
-#curtain .cloth.right::after { box-shadow: inset 10px 0 14px -10px rgba(40, 50, 45, .28); }
-#curtain .cloth::before {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='52'%3E%3Crect x='3' y='2' width='14' height='30' rx='7' fill='%231f2326'/%3E%3Ccircle cx='10' cy='37' r='6' fill='none' stroke='%231f2326' stroke-width='3'/%3E%3C/svg%3E") 34px 0 / 128px 52px repeat-x;
-}
 
 /* Scene10 ③④⑤: 머리 위 말풍선(똑똑·곤란한 말), 땀방울 */
 .say-bub {
