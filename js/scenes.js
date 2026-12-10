@@ -116,7 +116,6 @@ const S2 = {
   scrollEl: document.getElementById("s2-scroll"),
   gridEl: document.getElementById("s2-grid"),
   savedScroll: 0,
-  queue: [],
   running: false,
 };
 // 도장 그림 한 장(stamps.webp)에서 몇 번째 칸인지
@@ -164,24 +163,9 @@ function buildCards() {
     S2.gridEl.appendChild(slot);
   });
 
-  // 카드가 화면에 보이면 그때 슬롯머신을 돌려요
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      S2.queue.push(e.target);
-      runQueue();
-    });
-  }, { root: S2.scrollEl, threshold: 0.45 });
-  S2.gridEl.querySelectorAll(".card-slot").forEach((c) => io.observe(c));
+  // 학생 20명 카드 모두 동시에 슬롯머신 → 선 긋기 → 도장 (스크롤하지 않아도 아래 카드까지 함께 진행돼요)
+  S2.gridEl.querySelectorAll(".card-slot").forEach((c) => revealCard(c));
   S2.built = true;
-}
-
-async function runQueue() {
-  if (S2.running) return;
-  S2.running = true;
-  while (S2.queue.length) { revealCard(S2.queue.shift()); await wait(180); }
-  S2.running = false;
 }
 
 async function revealCard(slot) {
