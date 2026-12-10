@@ -194,34 +194,34 @@ const B_GROUPS = [[40, EC.SKY_M, "질문·확인 모두 잘함"], [32, EC.RED, "
 const PAIRS = {
   B: { title: "과제 점수의 착시", end: "과제 점수는 실력의 전부가 아니었습니다.",
     ask: ["과제 점수만으로는 알 수 없습니다. 무엇이 달랐을까요?", "두 사람 모두 AI에게 질문을 잘 합니다. 차이는 AI의 답을 확인하느냐에 있었습니다."],
-    data: (L) => [
-      { crowd: { groups: B_GROUPS, cols: 5, track: { g: 1, num: L.number } },
+    data: (L, R) => [
+      { crowd: { groups: B_GROUPS, cols: 5, track: [{ g: 1, num: L.number }, { g: 0, num: R.number }] },
         kicker: "AI를 쓰는 대학생 100명이라면", text: `질문을 잘 쓰는 능력이 ${em("답을 확인하는 능력", EC.RED)}으로 이어지지는 않았습니다.` },
       { sentence: "AI를 더 믿는 사람일수록 비판적으로 생각하는 일을 덜 했습니다." },
       { sentence: "AI가 대신할 수 있는 과제가 많은 과목에서 A 학점이 늘었지만, 강의실 시험에서는 같은 정도로 오르지 않았습니다." },
     ] },
   A: { title: "같은 실력, 다른 시간", end: "시간이 모자란 건 관리 능력만의 문제가 아니었습니다.",
     ask: ["같은 과제, 다른 시간. 무엇이 달랐을까요?", "두 사람 모두 AI를 씁니다. 차이는 무료로 쓰느냐, 돈을 내고 쓰느냐에 있었습니다."],
-    data: (L) => [
+    data: (L, R) => [
       { bars: [[8.3, EC.STEEL, "무료로 쓰는 사람"], [11.4, EC.ORANGE, "내 돈으로 유료 구독"]], unit: "%", scale: 30,
         kicker: "일하는 사람이 AI로 아낀 업무시간", text: `무료로 쓰는 사람은 8.3%, ${em("내 돈으로 유료 구독하는 사람", EC.ORANGE)}은 11.4%였습니다.` },
-      { crowd: { groups: [[30, EC.ORANGE, "지금 유료 구독 중"], [70, EC.STEEL_M, "그 외"]], cols: 10, track: { g: 1, num: L.number } },
+      { crowd: { groups: [[30, EC.ORANGE, "지금 유료 구독 중"], [70, EC.STEEL_M, "그 외"]], cols: 10, track: [{ g: 1, num: L.number }, { g: 0, num: R.number }] },
         kicker: "AI를 쓰는 20대 100명이라면", text: `지금 유료로 구독 중인 사람은 ${em("30명", EC.ORANGE)}입니다.` },
     ] },
   C: { title: "안 쓰는 데는 이유가 있었다", end: "쓰지 않는 이유는 사람마다 달랐습니다.",
     ask: ["한 사람은 쓰고, 한 사람은 쓰지 않습니다. 왜일까요?", "AI를 쓰지 않는 데에는 게으름이 아닌, 저마다의 이유가 있었습니다."],
-    data: (L) => [
-      { crowd: { groups: [[92, EC.STEEL_M, "써 봄"], [8, EC.ORANGE, "써 보지 않음"]], cols: 10, track: { g: 1, num: L.number } },
+    data: (L, R) => [
+      { crowd: { groups: [[92, EC.STEEL_M, "써 봄"], [8, EC.ORANGE, "써 보지 않음"]], cols: 10, track: [{ g: 1, num: L.number }, { g: 0, num: R.number }] },
         kicker: "20대 100명이라면", text: `92명은 생성형 AI를 써 봤고, ${em("8명", EC.ORANGE)}은 써 보지 않았습니다.` },
       { crowd: { groups: [[67, EC.ORANGE, "지침을 들어 본 적 없음"], [33, EC.STEEL_M, "그 외"]], cols: 10 },
         kicker: "한 대학 학생 100명이라면", text: `${em("67명", EC.ORANGE)}은 수업에서 AI 활용 지침을 들어 본 적이 없습니다.` },
     ] },
   D: { title: "노력이 부족했던 걸까", end: "모두 쓰지만, 모두 같은 걸 얻지는 않았습니다.",
     ask: ["같은 노력, 다른 결과. 무엇이 달랐을까요?", "두 사람 모두 AI를 씁니다. 차이는 ‘얼마나 깊게’ 쓰느냐에 있었습니다."],
-    data: () => [
-      { crowd: { groups: [[95, EC.SKY, "AI를 씀"], [5, EC.SAND_M, "그 외"]], cols: 10 },
+    data: (L, R) => [   // 처음엔 둘 다 "AI를 씀" → 다음 그래프에서 서로 다른 무리로 갈라져요
+      { crowd: { groups: [[95, EC.SKY, "AI를 씀"], [5, EC.SAND_M, "그 외"]], cols: 10, track: [{ g: 0, num: L.number }, { g: 0, num: R.number }] },
         kicker: "영국 대학생 100명이라면", text: `${em("95명", EC.SKY)}은 AI를 씁니다.` },
-      { crowd: { groups: [[49, EC.RED, "생활이 나아졌다"], [51, EC.SAND_M, "그 외"]], cols: 10, keep: true },
+      { crowd: { groups: [[49, EC.RED, "생활이 나아졌다"], [51, EC.SAND_M, "그 외"]], cols: 10, keep: true, track: [{ g: 1, num: L.number }, { g: 0, num: R.number }] },
         kicker: "영국 대학생 100명이라면", text: `95명은 AI를 쓰지만, AI 덕분에 생활이 나아졌다는 학생은 ${em("49명", EC.RED)}입니다.` },
       { sentence: "대학생 143명 중 17.5%는 질문도, 확인도 서툰 편이었습니다." },
     ] },
@@ -294,7 +294,7 @@ class Crowd {
                x: 1700, y: BASE, col: EC.NEUT, g: -1, gi: 0, k: null, frame: -1 };
     });
     this.off = true; this.labels = []; this.bars = []; this.track = null;
-    this.tag = html(`<div class="cf-tag"></div>`); layer.appendChild(this.tag);
+    this.tags = [0, 1].map(() => { const t = html(`<div class="cf-tag"></div>`); layer.appendChild(t); return t; });
     this.figs.forEach((f) => this.place(f, f.x, f.y, f.col, STAND, 1, 0));
   }
   place(f, x, y, col, frame, dir, pop) {
@@ -345,16 +345,29 @@ class Crowd {
         const src = this.figs.slice().sort((a, b) => Math.round(a.x) - Math.round(b.x) || a.y - b.y);
         src.forEach((f, i) => pairs.push([f, tgt[i], i]));
       }
-      // 면담한 학생 따라가기: 그 무리에 그 학생 그림이 없으면 자리를 바꿔 넣어요
+      // 면담한 학생(최대 두 명) 따라가기: 그 학생 그림을 정해 둔 무리에 세워요.
+      // 두 사람이 같은 무리면 서로 멀리 떨어진 자리에 세워 이름표가 겹치지 않게 해요.
       if (spec.track) {
-        const { g, num } = spec.track;
-        let hit = pairs.find(([f, sl]) => f.num === num && sl.g === g);
-        if (!hit) {
-          const a = pairs.find(([f, sl]) => f.num === num && sl.g !== g);
-          const b = pairs.find(([f, sl]) => sl.g === g && f.num !== num);
-          if (a && b) { const t = a[1]; a[1] = b[1]; b[1] = t; hit = a; if (a[2] === null) a[2] = 0; if (b[2] === null) b[2] = 0; }
-        }
-        this.track = hit ? { f: hit[0], name: student(num).name_ko } : null;
+        const list = Array.isArray(spec.track) ? spec.track : [spec.track];
+        const used = [];
+        this.track = list.map(({ g, num }, ti) => {
+          const free = (pr) => !used.includes(pr);
+          const mine = pairs.filter((pr) => pr[0].num === num && free(pr));
+          if (!mine.length) return null;
+          const spots = pairs.filter((pr) => pr[1].g === g && free(pr) && !list.some((t) => t.num === pr[0].num));
+          const far = (pr) => used.length ? Math.min(...used.map((u) => Math.hypot(u[1].x - pr[1].x, u[1].y - pr[1].y))) : 0;
+          let hit = mine.find((pr) => pr[1].g === g && (!used.length || far(pr) > 160));
+          if (!hit && spots.length) {
+            const target = used.length ? spots.reduce((a, b) => (far(b) > far(a) ? b : a)) : spots[0];
+            const a = mine.find((pr) => pr[1].g === g) || mine[0];
+            const t = a[1]; a[1] = target[1]; target[1] = t;
+            if (a[2] === null) a[2] = 0; if (target[2] === null) target[2] = 0;
+            hit = a;
+          }
+          if (!hit) return null;
+          used.push(hit);
+          return { f: hit[0], name: student(num).name_ko, col: spec.groups[g][1], delay: 200 + ti * 400 };
+        }).filter(Boolean);
       } else this.track = null;
       this.off = false;
       this.bars = bars;
@@ -410,7 +423,7 @@ class Crowd {
   hideNow() {   // 화면을 바꿀 때: 소리 없이 오른쪽 밖으로 치움
     this.clearLabels();
     this.figs.forEach((f) => { f.k = null; f.x = 1700; f.col = EC.NEUT; f.g = -1; this.place(f, f.x, f.y, f.col, STAND, 1, 0); });
-    this.off = true; this.track = null; this.tag.style.opacity = 0;
+    this.off = true; this.track = null; this.tags.forEach((t) => (t.style.opacity = 0));
   }
   render(now) {
     const cnt = this.labels.map(() => 0);
@@ -438,15 +451,18 @@ class Crowd {
         this.counts[i] = c; this.labels[i].querySelector("b").textContent = c + "명";
       }
     });
-    // 따라가는 학생: 도착하고 0.2초 뒤 테두리 + 이름표
+    // 따라가는 학생: 모두 도착하고 0.2초 뒤 첫 학생, 0.4초 더 뒤 둘째 학생 — 테두리 + 이름표(무리 색 점)
     this.figs.forEach((f) => f.el.classList.remove("tr"));
-    if (this.track && now >= this.track.f.k.arr + 200) {
-      const f = this.track.f;
+    const tr = this.track || [], done = tr.length ? Math.max(...tr.map((t) => t.f.k.arr)) : 0;
+    this.tags.forEach((tag, i) => {
+      const t = tr[i];
+      if (!t || now < done + t.delay) { tag.style.opacity = 0; tag._on = false; return; }
+      const f = t.f;
       f.el.classList.add("tr");
-      this.tag.textContent = this.track.name;
-      this.tag.style.transform = `translate(${f.x}px, ${f.y - f.h - 8}px) translate(-50%, -100%)`;
-      this.tag.style.opacity = Math.min(1, (now - f.k.arr - 200) / 300);
-    } else this.tag.style.opacity = 0;
+      if (!tag._on) { tag._on = true; tag.innerHTML = `<i style="background:${t.col}"></i>${t.name}`; SFX.play("text-in", { volume: 0.5 }); }
+      tag.style.transform = `translate(${f.x}px, ${f.y - f.h - 8}px) translate(-50%, -100%)`;
+      tag.style.opacity = Math.min(1, (now - done - t.delay) / 300);
+    });
   }
 }
 
@@ -525,6 +541,10 @@ async function endingScene11(el, run) {
   const extra = $(".e-extra", root), labels = $(".e-labels", root), base = $(".e-base", root);
   const crowd = new Crowd($(".e-crowd", root), 100, 46, 11);
   const crowd24 = new Crowd($(".e-crowd24", root), 24, 66, 5);
+  // 왼쪽 작은 증명사진에 마우스를 올리면: 그래프 속 그 학생이 통통 튀어요
+  const hopFig = (num, on) => (crowd.track || []).forEach((t) => t.f.num === num && t.f.el.classList.toggle("hop", on));
+  paneEl.addEventListener("mouseover", (e) => { const m = e.target.closest(".mini .idp"); if (m) hopFig(+m.closest(".mini").dataset.num, true); });
+  paneEl.addEventListener("mouseout", (e) => { const m = e.target.closest(".mini .idp"); if (m) hopFig(+m.closest(".mini").dataset.num, false); });
   let live = true;
   const loop = (now) => { if (!live || !isCurrent(run)) return; crowd.render(now); crowd24.render(now); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -642,7 +662,7 @@ async function endingScene11(el, run) {
 
   const metPhotos = (w) => state.interviewed.map((n) => idPhoto(n, w)).join("");
   // 그래프 화면 왼쪽 아래: 작은 증명사진 + 이름 옆 '실제로는' 꼬리표 + 작은 빨간 성적 그래프, 사진에 마우스를 올리면 면담 때 한 말
-  const pairNote = (p) => [[p.left, 0], [p.right, 1]].map(([s, k]) => `<div class="mini">${idPhoto(s.number, 64, false)}
+  const pairNote = (p) => [[p.left, 0], [p.right, 1]].map(([s, k]) => `<div class="mini" data-num="${s.number}">${idPhoto(s.number, 64, false)}
       <div class="mt"><div class="mn"><b>${s.name_ko}</b><span class="tc">${TRUTH[p.id][k]}</span></div>${miniGraph(s)}</div>
       <div class="tip">${QUOTES[p.id][s.number] ? `“${QUOTES[p.id][s.number]}”` : ""}</div></div>`).join("");
 
@@ -709,7 +729,7 @@ async function endingScene11(el, run) {
         ask.style.top = Math.round((low + 816) / 2 - ask.offsetHeight / 2 - 14) + "px";   // 가운데보다 살짝 위
       }, 520);
       await next();
-      for (const step of P.data(L)) {
+      for (const step of P.data(L, R)) {
         chartStep(step, { title: P.title, note: pairNote(pair) });
         await next();
       }
@@ -721,7 +741,7 @@ async function endingScene11(el, run) {
     {
       const T = "이 차이는 학생들만의 이야기가 아닙니다";
       // D-1: 마지막 100명 그래프를 그대로 세우고, 이름표만 바뀜
-      const prev = pairs.flatMap((p) => PAIRS[p.id].data(p.left)).filter((s) => s.crowd).pop();
+      const prev = pairs.flatMap((p) => PAIRS[p.id].data(p.left, p.right)).filter((s) => s.crowd).pop();
       chartStep({ crowd: { ...prev.crowd, track: null, keep: false },
         kicker: `<s>${prev.kicker}</s><br>→ 일하는 사람 100명이라면` }, { title: T });
       crowd.finish();

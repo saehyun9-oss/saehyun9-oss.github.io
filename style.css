@@ -378,7 +378,7 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 @keyframes zzz {
   0% { opacity: 0; transform: translate(0,0) scale(.6); }
   25% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-46px,-70px) scale(1.1); }
+  100% { opacity: 0; transform: translate(40px,-64px) scale(1.1); }   /* 교사 머리 위에서 오른쪽 위로 (문 쪽이 아니라) */
 }
 .working { animation: typing 1.2s ease-in-out infinite; }
 @keyframes typing { 50% { transform: translateY(1px); } }

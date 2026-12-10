@@ -174,7 +174,7 @@
 .mg polyline { fill: none; stroke: #d92b20; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .mg circle { fill: #d92b20; }
 .mg text { font-size: 10.5px; font-weight: 800; fill: #d92b20; text-anchor: middle; }
-.mini .tip { position: absolute; left: 310px; top: 0; width: 180px; padding: 10px 14px; z-index: 5;
+.mini .tip { position: absolute; left: 300px; top: 0; width: 158px; padding: 10px 14px; z-index: 5;
   background: #fbf8f0; color: #2b2925; font-size: 17px; font-weight: 700; line-height: 1.4; text-wrap: balance;
   border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; transform: translateX(-6px);
   transition: opacity .25s, transform .25s; pointer-events: none; }
@@ -207,6 +207,9 @@
 .cf.tr { filter: drop-shadow(1.6px 0 0 #f3efe4) drop-shadow(-1.6px 0 0 #f3efe4) drop-shadow(0 1.6px 0 #f3efe4) drop-shadow(0 -1.6px 0 #f3efe4); z-index: 3; }
 .cf-tag { position: absolute; left: 0; top: 0; padding: 3px 9px 4px; background: #f3efe4; color: #2f2d29;
   font-size: 15px; font-weight: 800; border-radius: 12px; white-space: nowrap; opacity: 0; z-index: 20; pointer-events: none; }
+.cf-tag i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.cf.hop i { animation: figHop .45s ease-in-out infinite; }
+@keyframes figHop { 50% { transform: translateY(-9px); } }
 .cf-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
   border: 6px solid transparent; border-bottom: 0; border-top-color: #f3efe4; }
 .cf-lab { position: absolute; top: 626px; width: 260px; text-align: center; opacity: 0; transition: opacity .35s; }
