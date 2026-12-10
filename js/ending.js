@@ -213,7 +213,7 @@ const PAIRS = {
     data: (L, R) => [
       { crowd: { groups: [[92, EC.STEEL_M, "써 봄"], [8, EC.ORANGE, "써 보지 않음"]], cols: 10, track: [{ g: 1, num: L.number }, { g: 0, num: R.number }] },
         kicker: "20대 100명이라면", text: `92명은 생성형 AI를 써 봤고, ${em("8명", EC.ORANGE)}은 써 보지 않았습니다.` },
-      { crowd: { groups: [[67, EC.ORANGE, "지침을 들어 본 적 없음"], [33, EC.STEEL_M, "그 외"]], cols: 10 },
+      { crowd: { groups: [[67, EC.ORANGE, "지침을 들어 본 적 없음"], [33, EC.STEEL_M, "그 외"]], cols: 10, track: [{ g: 0, num: L.number }, { g: 1, num: R.number }] },
         kicker: "한 대학 학생 100명이라면", text: `${em("67명", EC.ORANGE)}은 수업에서 AI 활용 지침을 들어 본 적이 없습니다.` },
     ] },
   D: { title: "노력이 부족했던 걸까", end: "모두 쓰지만, 모두 같은 걸 얻지는 않았습니다.",
