@@ -170,6 +170,21 @@ const QUOTES = {
 };
 QUOTES.D = QUOTES.C;
 
+/* ---------- 3-2b. 그래프 화면의 작은 학생 정보 (이름 옆 꼬리표 · 작은 빨간 성적 그래프) ---------- */
+const TRUTH = {
+  A: ["무료 버전을 씀", "유료로 구독함"],
+  B: ["AI 답을 확인 안 함", "AI 답을 꼼꼼히 확인함"],
+  C: ["AI를 써 보지 않음", "AI를 깊게 활용함"],
+  D: ["AI를 가끔, 얕게 씀", "AI를 깊게 활용함"],
+};
+const GRADE_PT = { "A+": 4.3, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, D: 1, F: 0 };
+function miniGraph(s) {
+  const W = 112, H = 56, lo = 1.8, hi = 4.1, g = s.stages.map((x) => x.grade);
+  const P = g.map((v, i) => [12 + (i * (W - 24)) / 3, 14 + ((hi - (GRADE_PT[v] ?? 2)) / (hi - lo)) * (H - 28)]);
+  return `<svg class="mg" width="${W}" height="${H}"><polyline points="${P.map((p) => p.join(",")).join(" ")}"/>
+    ${P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.6"/><text x="${x}" y="${y + (y > H / 2 ? -6 : 13)}">${g[i]}</text>`).join("")}</svg>`;
+}
+
 /* ---------- 3-3. 비교 쌍 내용 (계획서 2장 · 습니다체) ---------- */
 const B_GROUPS = [[40, EC.SKY_M, "질문·확인 모두 잘함"], [32, EC.RED, "질문은 잘, 확인은 덜"],
                   [18, EC.SAND_M, "둘 다 서툶"], [10, EC.BLUE, "확인은 잘, 질문은 서툶"]];
@@ -617,7 +632,10 @@ async function endingScene11(el, run) {
   }
 
   const metPhotos = (w) => state.interviewed.map((n) => idPhoto(n, w)).join("");
-  const pairNote = (p) => idPhoto(p.left.number, 64) + idPhoto(p.right.number, 64);
+  // 그래프 화면 왼쪽 아래: 작은 증명사진 + 이름 옆 '실제로는' 꼬리표 + 작은 빨간 성적 그래프, 사진에 마우스를 올리면 면담 때 한 말
+  const pairNote = (p) => [[p.left, 0], [p.right, 1]].map(([s, k]) => `<div class="mini">${idPhoto(s.number, 64, false)}
+      <div class="mt"><div class="mn"><b>${s.name_ko}</b><span class="tc">${TRUTH[p.id][k]}</span></div>${miniGraph(s)}</div>
+      <div class="tip">${QUOTES[p.id][s.number] ? `“${QUOTES[p.id][s.number]}”` : ""}</div></div>`).join("");
 
   try {
     await fadeFromBlack(800);

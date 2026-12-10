@@ -44,6 +44,10 @@
 
 /* ----- 전체 화면 층 ----- */
 .e-full, .e-screen { position: absolute; inset: 0; }
+/* 빈 전체화면 층이 그래프 화면의 작은 사진(마우스 올리기)을 가리지 않게 */
+.e-full { pointer-events: none; }
+.e-full .e-screen.on { pointer-events: auto; }
+.e-extra, .e-labels, .e-crowd, .e-crowd24 { pointer-events: none; }
 .e-screen { opacity: 0; transition: opacity .6s ease; }
 .e-screen.on { opacity: 1; }
 .e-screen.dark { background: #1d1c1a; }
@@ -142,6 +146,23 @@
 .e-p .txt { font-size: 31px; font-weight: 700; line-height: 1.45; text-wrap: balance; }
 .e-p .note { margin-top: 26px; font-size: 19px; line-height: 1.55; color: #d6cfbf; }
 .e-p .note .idp { margin: 0 12px 0 0; }
+/* 그래프 화면 왼쪽 아래 작은 학생 정보 */
+.mini { position: relative; display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.mini .idp { margin: 0; cursor: help; }
+.mini .mn { display: flex; align-items: center; gap: 8px; height: 22px; }
+.mini .mn b { font-size: 19px; color: #f3efe4; }
+.mini .tc { padding: 2px 9px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #2b2925; background: #e3a07f; white-space: nowrap; }
+.mg { display: block; margin-top: 5px; background: #f7f4ec; border-radius: 5px; }
+.mg polyline { fill: none; stroke: #d92b20; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mg circle { fill: #d92b20; }
+.mg text { font-size: 10.5px; font-weight: 800; fill: #d92b20; text-anchor: middle; }
+.mini .tip { position: absolute; left: 310px; top: 0; width: 180px; padding: 10px 14px; z-index: 5;
+  background: #fbf8f0; color: #2b2925; font-size: 17px; font-weight: 700; line-height: 1.4; text-wrap: balance;
+  border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; transform: translateX(-6px);
+  transition: opacity .25s, transform .25s; pointer-events: none; }
+.mini .tip::before { content: ""; position: absolute; left: -8px; top: 22px; border: 8px solid transparent; border-left: 0; border-right-color: #fbf8f0; }
+.mini .tip:empty { display: none; }
+.mini .idp:hover ~ .tip { opacity: 1; transform: none; }
 .e-p .quote { font-size: 22px; color: #f3efe4; }
 .e-p-q { margin-top: 26px; font-size: 30px; font-weight: 800; opacity: 0; transition: opacity .6s; }
 .e-p-q.on { opacity: 1; }
