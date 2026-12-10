@@ -518,12 +518,12 @@ html, body { overscroll-behavior: none; }
 .il-drift img { animation: ilDrift 16s ease-in-out infinite alternate; }
 @keyframes ilDrift { from { transform: translateX(-14px); } to { transform: translateX(16px); } }
 .il-sway img { transform-origin: 50% 100%; animation: ilSway 5.5s ease-in-out infinite; }
-@keyframes ilSway { 0%, 100% { transform: rotate(-.7deg); } 50% { transform: rotate(.8deg); } }
+@keyframes ilSway { 0%, 100% { transform: rotate(-1.6deg) skewX(1deg); } 35% { transform: rotate(1.2deg) skewX(-.8deg); } 65% { transform: rotate(-.4deg) skewX(.4deg); } }
 /* 위로 갈수록 흰빛이 도는 하늘: 하늘 위쪽에 가까워질수록 나타나요 (빼려면 이 줄의 background를 none으로) */
 .intro-fade { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
   background: linear-gradient(to bottom, rgba(255,255,255,.96) 0%, rgba(255,255,255,.82) 38%, rgba(255,255,255,.35) 68%, rgba(255,255,255,0) 92%); }
 /* 교실(빈 교실 + 누끼 학생들): 1456×816 그대로 만들고, 카메라에 맞춰 창문 크기까지 줄어들어요 */
-.intro-room { position: absolute; left: 0; top: 0; width: 1456px; height: 816px; transform-origin: 0 0; overflow: hidden; z-index: 2; will-change: transform, opacity; }
+.intro-room { position: absolute; left: 0; top: 0; width: 1456px; height: 816px; transform-origin: 0 0; overflow: hidden; will-change: transform; }
 .intro-room .ir-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ir-kid { position: absolute; will-change: transform; }
 .ir-kid img { display: block; width: 100%; transform-origin: 50% 100%; animation-duration: 3.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
