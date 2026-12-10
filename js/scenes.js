@@ -846,8 +846,6 @@ async function scene10(el, run) {
   // ① 밤 20:00 → 아침 08:00 (약 7.5초)
   const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
   draw(H0);
-  SFX.play("aura-fire", { volume: 0.7 });                      // 열정 오오라 화르르
-  setTimeout(() => isCurrent(run) && SFX.play("aura-fire", { volume: 0.35 }), 1500);   // 한 번 더, 사그라들며
   await fadeFromBlack(1200);
   let lastHour = H0;
   await new Promise((done) => {
@@ -949,7 +947,8 @@ async function scene10(el, run) {
   await rival.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
   if (!isCurrent(run)) return;
   rival.el.style.zIndex = 4;                           // 이제 벽 뒤(교실 안)
-  const toSeat = rival.walkPath(330, IN_FOOT, H_IN);
+  // 문 안으로 곧장 들어가 교실 바닥 높이에 먼저 선 다음 옆으로 걸어요 (발이 벽에 가려지지 않게)
+  const toSeat = rival.walkPath(DOOR.L.cx + 6, IN_FOOT, H_IN).then(() => isCurrent(run) && rival.walkPath(330, IN_FOOT, H_IN));
   await wait(450);
   if (!isCurrent(run)) return;
   closeDoor(doorL);
@@ -1026,6 +1025,9 @@ async function scene10(el, run) {
     if (i === kids.length - 1) lastAtDoor = performance.now();
     k.el.style.zIndex = 4;
     const [ix, iy] = INSIDE[i];
+    // 문 안으로 곧장 들어가 교실 바닥 높이에 먼저 선 다음 옆으로 걸어요 (발이 벽에 가려지지 않게)
+    await k.walkPath(DOOR.R.cx + (i % 2 ? -6 : 6), iy, H_IN + (i % 2 ? -6 : 0));
+    if (!isCurrent(run)) return;
     await k.walkPath(ix, iy, H_IN + (i % 2 ? -6 : 0));
   });
   // 마지막 학생이 문을 지나면 문이 닫히고, 복도에는 다른 학생들이 지나가요
