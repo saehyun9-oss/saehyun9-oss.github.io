@@ -228,11 +228,33 @@
 .e-day > div:nth-child(2) { background: #6b604d; }
 .e-day > div.free { background: #c9573a; }
 .e-day small { display: block; font-size: 16px; font-weight: 400; margin-top: 4px; }
-.e-cycle { position: absolute; left: 0; top: 0; }
-.e-cycle .ring { transition: stroke-dashoffset 2.6s ease; }
-.e-cycle .ring.draw { stroke-dashoffset: 0; }
-.cy { position: absolute; font-size: 28px; font-weight: 800; }
-.e-mid.cyc { top: 628px; font-size: 24px; color: #f3efe4; }
+/* 닫힌 순환 */
+.cyc-scr .e-panel { z-index: 3; }
+.cyc-vl { opacity: 0; transition: opacity .8s; }
+.cyc-vl.on { opacity: 1; }
+.cyc-grp { position: absolute; inset: 0; transition: transform 1.4s cubic-bezier(.65,0,.25,1); }
+.cyc-grp.shift { transform: translateX(232px) scale(.88); }
+.cyc-svg { position: absolute; left: 0; top: 0; }
+.cyc-flow { stroke-dasharray: 10 26; opacity: 0; transition: opacity .6s; animation: cycFlow 1.1s linear infinite; }
+.cyc-flow.on { opacity: 1; }
+@keyframes cycFlow { to { stroke-dashoffset: -36; } }
+.cyc-run, .cyc-pile, .cyc-puffs { position: absolute; inset: 0; }
+.cyc-pile { z-index: 1; }
+.cyc-puffs { z-index: 2; pointer-events: none; }
+.cy2 { position: absolute; z-index: 3; font-size: 25px; font-weight: 800; line-height: 1.3; opacity: 0;
+  text-shadow: 0 0 6px #2f2d29, 0 0 12px #2f2d29; transition: opacity .5s, color .3s, transform .3s; }
+.cy2.on { opacity: .55; }
+.cy2.lit { opacity: 1; color: #ffb39a; transform: scale(1.06); }
+.rn { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.rn i { display: block; width: 100%; height: 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; position: relative; }
+.rn b { position: absolute; inset: 0; background-repeat: no-repeat; filter: grayscale(1) contrast(.6); mix-blend-mode: soft-light; opacity: .6; }
+/* 입김: 하얀 반투명 김 세 덩이 */
+.puff { position: absolute; left: -7px; top: -6px; width: 14px; height: 12px; border-radius: 50%; transform-origin: 7px 6px;
+  background: radial-gradient(circle, rgba(255,255,255,.9) 0, rgba(255,255,255,.6) 45%, rgba(255,255,255,0) 72%); }
+.puff::before, .puff::after { content: ""; position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.7) 0, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 72%); }
+.puff::before { width: 9px; height: 8px; left: 7px; top: -4px; }
+.puff::after { width: 8px; height: 7px; left: 10px; top: 3px; }
 .e-final { position: absolute; left: 160px; right: 160px; top: 250px; text-align: center; font-size: 32px; line-height: 2; color: #f3efe4; }
 .e-final p { margin: 0; }
 .e-final .strong { margin-top: 40px; font-weight: 800; }
