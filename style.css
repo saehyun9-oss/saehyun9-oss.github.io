@@ -47,16 +47,12 @@ body, button, input { font-family: "Pretendard", sans-serif; }
   position: absolute; top: 0; bottom: 0; width: 51%; opacity: 0;
   transition: transform .95s cubic-bezier(.65,0,.35,1), opacity .95s ease;
 }
-/* 천 몸통: 흰 바탕 + 부드럽게 번진 회색 주름 띠 */
+/* 천 몸통: 그라데이션 없이 평면으로 칠한 흰 천 + 비스듬한 회색 주름 (위는 고리 따라 살짝 울퉁불퉁) */
 #curtain .cloth::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 28px; bottom: -10px;
-  background:
-    linear-gradient(180deg, rgba(0,0,0,.035) 0, rgba(0,0,0,0) 26px, rgba(0,0,0,0) 70%, rgba(0,0,0,.035) 100%),
-    repeating-linear-gradient(90deg,
-      #f4f5f3 0, #f4f5f3 150px,
-      #e9eae7 168px, #e6e8e4 200px, #e8e9e6 226px,
-      #f4f5f3 248px);
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  content: ""; position: absolute; left: 0; right: 0; top: 22px; bottom: -10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 743 800' preserveAspectRatio='none'%3E%3Cpolygon points='0,9 62,4 124,9 186,4 248,9 310,4 372,9 434,4 496,9 558,4 620,9 682,4 744,9 806,4 743,8 740,180 743,330 739,520 742,680 740,800 0,800 0,9' fill='%23f4f5f3'/%3E%3Cpolygon points='96,12 140,12 166,800 88,800' fill='%23e9eae7'/%3E%3Cpolygon points='124,12 138,12 160,800 132,800' fill='%23e2e4e0'/%3E%3Cpolygon points='282,12 330,12 344,430 336,800 258,800 270,430' fill='%23e9eae7'/%3E%3Cpolygon points='440,12 486,12 474,800 398,800' fill='%23e9eae7'/%3E%3Cpolygon points='470,12 484,12 468,800 440,800' fill='%23e2e4e0'/%3E%3Cpolygon points='598,12 640,12 668,800 604,800' fill='%23e9eae7'/%3E%3Cpolygon points='704,12 740,12 740,800 712,800' fill='%23e2e4e0'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.16));
 }
 /* 고리: 앞에서 본 둥근 직사각형 + 아래 작은 링 */
 #curtain .cloth::after {
@@ -64,10 +60,9 @@ body, button, input { font-family: "Pretendard", sans-serif; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='60'%3E%3Crect x='55' y='0' width='14' height='46' rx='6' fill='%2326302f'/%3E%3Crect x='58' y='6' width='3' height='30' rx='1.5' fill='%23ffffff' fill-opacity='.18'/%3E%3Ccircle cx='62' cy='50' r='6' fill='none' stroke='%2326302f' stroke-width='3'/%3E%3C/svg%3E") repeat-x;
   background-size: 124px 60px;
 }
-#curtain .cloth.left  { left: 0;  transform: translateX(-102%); }
-#curtain .cloth.right { right: 0; transform: translateX(102%); }
-#curtain .cloth.left::before  { border-right: 1px solid rgba(0,0,0,.06); }
-#curtain .cloth.right::before { border-left: 1px solid rgba(0,0,0,.06); }
+#curtain .cloth.left  { left: -6px;  transform: translateX(-102%); }
+#curtain .cloth.right { right: -6px; transform: translateX(102%); }
+#curtain .cloth.right::before { transform: scaleX(-1); }
 #curtain.closed .cloth { opacity: 1; transform: none; }
 #curtain.closed { pointer-events: auto; }
 
