@@ -934,9 +934,10 @@ async function scene10(el, run) {
   };
 
   // ③ 옆 연구실 교수: 복도 앞으로 걸어와 → 왼쪽 문으로 (멀어지며 작아짐) → 문 열고 들어가 자리에 앉음
-  // 걷는 속도 2배(ms 65 = 원래 130의 절반), 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
+  // 다리 속도는 그대로(ms 65), 한 걸음에 1.75배 미끄러지듯 이동(glide) → 걷는 시간이 짧아져요
+  // 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
   const H_RIVAL = H_NEAR * 1.3;
-  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8 });
+  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8, glide: 1.75 });
   rival.place(1620, 800, H_RIVAL);
   await rival.walkPath(300, 800, H_RIVAL);
   if (!isCurrent(run)) return;
