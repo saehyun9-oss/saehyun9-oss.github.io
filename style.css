@@ -42,10 +42,10 @@ body, button, input { font-family: "Pretendard", sans-serif; }
   opacity: 0; pointer-events: none; z-index: 60;
 }
 #curtain { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
-/* 커튼: 물감 질감 그림(assets/curtain/cloth_watercolor.webp, 왼쪽·오른쪽 천이 한 장에). 봉 없이 고리가 화면 맨 위부터 보여요 */
+/* 커튼: 아크릴 물감 질감 그림(assets/curtain/cloth_acrylic.webp, 왼쪽·오른쪽 천이 한 장에). 봉 없이 고리가 화면 맨 위부터 보여요 */
 #curtain .cloth {
   position: absolute; top: 0; width: 770px; height: 840px;
-  background: url(assets/curtain/cloth_watercolor.webp) no-repeat;
+  background: url(assets/curtain/cloth_acrylic.webp) no-repeat;
   background-size: 1540px 840px;
   transition: transform 0.95s cubic-bezier(.6,.05,.3,1);
   filter: drop-shadow(0 6px 10px rgba(0,0,0,.18));
