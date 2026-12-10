@@ -88,7 +88,7 @@
 .yours-screen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(47,45,41,0), #2f2d29 75%); transition: opacity .6s; }
 .yours-screen.scrolled::after { opacity: 0; }
-.scroll-hint { position: absolute; z-index: 2; left: 0; width: 1456px; bottom: 26px; text-align: center;
+.scroll-hint { position: absolute; z-index: 2; left: 0; width: 1456px; top: 680px; text-align: center;
   font-size: 22px; font-weight: 700; color: #e3a07f; transition: opacity .4s; }
 
 /* ----- 비교 쌍 (등장 → 그래프 → 당신의 생각 → 그런데,) ----- */
@@ -118,7 +118,7 @@
   opacity: 0; transform: translateY(12px); transition: opacity .5s .15s, transform .5s .15s; }
 .s-quote .pquote { opacity: 1; transform: none; }
 /* 그런데, 다음에 가운데 아래 질문 한 줄 (위 글과 여백을 두고 화면 아래쪽에) */
-.pask { position: absolute; left: 0; width: 1456px; bottom: 26px; text-align: center;
+.pask { position: absolute; left: 0; width: 1456px; top: 680px; text-align: center;
   font-size: 30px; font-weight: 800; color: #f3efe4;
   opacity: 0; transform: translateY(12px); transition: opacity .6s .7s, transform .6s .7s; }
 .pask small { display: block; margin-top: 8px; font-size: 18px; font-weight: 500; color: #b8b0a0; }
