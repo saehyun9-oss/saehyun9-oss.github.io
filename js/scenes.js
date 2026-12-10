@@ -59,9 +59,12 @@ async function scene0(el, run) {
   fadeFromBlack(900);
   await new Promise((done) => {
     const t0 = performance.now(), END = INTRO_CAM[INTRO_CAM.length - 1][0];
+    let w1 = false, w2 = false;
     const f = (now) => {
       if (!isCurrent(run)) return done();
       const t = (now - t0) / 1000;
+      if (!w1 && t > 1.7) { w1 = true; SFX.play("intro-whoosh", { volume: 0.6 }); }    // 교실 → 땅
+      if (!w2 && t > 4.4) { w2 = true; SFX.play("intro-whoosh"); }                     // 학교 → 하늘 (더 크게)
       camTo(...introCam(t));
       t < END ? requestAnimationFrame(f) : done();
     };
@@ -74,10 +77,12 @@ async function scene0(el, run) {
   el.classList.add("titled");
   await wait(700);
   title.classList.add("on");
+  SFX.play("title-brush");
   await wait(2100);
   const btn = $(".intro-start", title);
   btn.classList.add("on");
   await new Promise((r) => (btn.onclick = (e) => { e.stopPropagation(); r(); }));
+  SFX.play("start-click");
   if (!isCurrent(run)) return;
   btn.disabled = true;
   await fadeToBlack(900);
@@ -96,9 +101,9 @@ async function scene1(el, run) {
   preload([A + "cards/template.webp"]);
 
   await wait(800);
-  await show(line, 1500); await wait(1800); await hide(line, 1500);
+  SFX.play("text-in"); await show(line, 1500); await wait(1800); await hide(line, 1500);
   await wait(600);
-  await show(img, 1500); await wait(1800); await hide(img, 1500);
+  SFX.play("text-in"); await show(img, 1500); await wait(1800); await hide(img, 1500);
   await wait(400);
   if (isCurrent(run)) goToScene(2);
 }
@@ -189,6 +194,7 @@ async function revealCard(slot) {
   win.style.visibility = "visible";
   await wait(30);
   strip.classList.add("spinning");
+  SFX.play("slot-spin", { volume: 0.5, gap: 300 });
   strip.style.transform = `translateY(${-(strip.children.length - 1) * 560}px)`;
   await wait(1900);
   strip.classList.remove("spinning");
@@ -197,8 +203,10 @@ async function revealCard(slot) {
   // ② 성적 4단계: 선이 그 점까지 → 도장 '쾅'
   for (let i = 0; i < s.stages.length; i++) {
     path.style.strokeDashoffset = L_minus(s, i);
+    SFX.play("line-draw", { volume: 0.6, gap: 150 });
     await wait(520);
     stamps[i].classList.add("hit");
+    SFX.play("stamp", { volume: 0.7, gap: 120 });
     slot.classList.remove("thud"); void slot.offsetWidth; slot.classList.add("thud");
     await wait(330);
   }
@@ -213,6 +221,7 @@ async function onCardClick(slot, s) {
   if (!slot.classList.contains("ready") || slot.classList.contains("done")) return;
   if (S2.busy || document.getElementById("modal").classList.contains("show")) return;
   clearKnock();
+  SFX.play("card-pick");
   state.current = s.number;
   S2.savedScroll = S2.scrollEl.scrollTop;
   await curtainClose();
@@ -258,6 +267,7 @@ function askModal(title, text, buttons) {
       modal.querySelector(".row").appendChild(b);
     });
     modal.classList.add("show");
+    SFX.play("modal-pop");
   });
 }
 
@@ -275,6 +285,7 @@ async function scene2(el, run) {
   await wait(200);
   await centerCard(slot);
   slot.classList.add("done");                     // 카드 뒤집기
+  SFX.play("card-flip");
   await wait(1100);
   S2.busy = false;
   if (!isCurrent(run)) return;
@@ -377,6 +388,7 @@ async function scene4(el, run) {
   await fadeFromBlack(1000);
   await wait(600);
   bubble.classList.add("on");
+  SFX.play("thought-pop");
   await wait(450);
   await typeText(text, "AI가 정말 그렇게 심각하다고?", 60);
   text.appendChild(document.createElement("br"));
@@ -452,7 +464,10 @@ async function scene5(el, run) {
     <div class="results"></div>`;
   body.innerHTML = searchPage();
   await wait(700);
+  const keys = setInterval(() => SFX.play("key-type", { volume: 0.7 }), 620);   // 검색어 치는 동안 타다닥
+  SFX.play("key-type", { volume: 0.7 });
   await typeText($(".q", body), SEARCH_QUERY, 180);
+  clearInterval(keys);
   await wait(500);
 
   // ② 검색 결과 3개
@@ -464,7 +479,7 @@ async function scene5(el, run) {
       const r = html(`<div class="result clickable"><div class="src">가상일보 · 기사 ${i + 1}</div><h3></h3><p></p></div>`);
       $("h3", r).textContent = a.title;
       $("p", r).textContent = a.summary;
-      r.onclick = () => openArticle(i);
+      r.onclick = () => { SFX.play("mouse-click"); openArticle(i); };
       box.appendChild(r);
       if (animate) setTimeout(() => r.classList.add("on"), 250 + i * 350);
       else r.classList.add("on");
@@ -503,7 +518,7 @@ async function scene5(el, run) {
       d.children[2].textContent = note ? `(${note})` : "";
       $(".sources", art).appendChild(d);
     });
-    art.querySelectorAll(".back-link").forEach((b) => (b.onclick = () => showResults(false)));
+    art.querySelectorAll(".back-link").forEach((b) => (b.onclick = () => { SFX.play("mouse-click"); showResults(false); }));
     body.innerHTML = "";
     body.appendChild(art);
     body.scrollTop = 0;
@@ -515,6 +530,7 @@ async function scene5(el, run) {
 
   // ④ X → 메신저
   await new Promise((res) => (xbtn.onclick = res));
+  SFX.play("window-close");
   clearTimeout(idle);
   win.classList.add("closing");
   hide($("#s5-tip", el), 300);
@@ -529,6 +545,7 @@ async function scene5(el, run) {
   screen.appendChild(msg);
   await wait(1600);
   $(".m-msg", msg).textContent = "지금 내 연구실로 오게";        // ⑤ 학과장님 메시지
+  SFX.play("msg-ping");
   $(".m-msg", msg).animate([{ transform: "scale(.9)" }, { transform: "none" }], { duration: 250 });
   await wait(900);
   await waitClick();
@@ -547,9 +564,11 @@ async function hallwayWalk(el, run, fromX, toX, next) {
   // "넘어가기" 버튼: 누르면 걷기를 멈추고 바로 다음 장면으로
   const skip = html(`<button class="skip-btn clickable" type="button">넘어가기 ▶▶</button>`);
   el.appendChild(skip);
-  const skipped = new Promise((r) => (skip.onclick = (e) => { e.stopPropagation(); r(); }));
+  const skipped = new Promise((r) => (skip.onclick = (e) => { e.stopPropagation(); SFX.play("skip-click"); r(); }));
   await fadeFromBlack(700);
+  const steps = setInterval(() => SFX.play("step", { volume: 0.5 }), prof.ms * WALK.prof.frames / 2);   // 한 걸음마다 톡
   await Promise.race([prof.walkTo(toX), skipped]);
+  clearInterval(steps);
   if (!isCurrent(run)) return;
   skip.disabled = true;
   await fadeToBlack(800);
@@ -574,6 +593,7 @@ async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null
   const sp = html(speechHTML);
   sp.style.opacity = 0;
   el.appendChild(sp);
+  SFX.play("bubble-pop");
   show(sp, 400);
   // hideAt(영상 몇 초)이 정해져 있으면 그때 말풍선이 사라져요 (음수면 "영상 끝에서 몇 초 전")
   if (hideAt !== null) {
@@ -610,7 +630,7 @@ async function scene9(el, run) {
   fader.style.opacity = 0;          // 검은 배경이라 바로 시작
 
   for (const img of imgs.slice(0, 2)) {
-    await show(img, 1200); await wait(1900); await hide(img, 1200); await wait(300);
+    SFX.play("text-in"); await show(img, 1200); await wait(1900); await hide(img, 1200); await wait(300);
   }
   if (!isCurrent(run)) return;
   // 분노하는 교수 영상
@@ -800,7 +820,7 @@ async function scene10(el, run) {
   const armL = profWork.querySelector(".wk-l"), armR = profWork.querySelector(".wk-r");
   const BEATS = "LRLRLL-RLRLR--LRRLRL-LRLR---";
   // 속도: 처음엔 열정적으로 아주 빠르게(한 박자 0.05초) → 밤이 깊을수록 느려져 아침엔 0.3초
-  let typing = true, night = 0, beat = 0, last = 0;               // night: 밤→아침 진행도 0~1
+  let typing = true, night = 0, beat = 0, last = 0, lastI = -1;   // night: 밤→아침 진행도 0~1
   const type = (t) => {
     if (!typing || !isCurrent(run)) return;
     const slow = night * night;                                    // 처음엔 천천히, 뒤로 갈수록 확 느려짐
@@ -808,6 +828,7 @@ async function scene10(el, run) {
     last = t;
     const i = Math.floor(beat), f = beat - i;
     const who = BEATS[i % BEATS.length];
+    if (i !== lastI) { lastI = i; if (who !== "-") SFX.play("type-tap", { volume: 0.35, gap: 40 }); }
     const press = Math.sin(Math.PI * f) ** 2 * (9 - 3 * slow);    // 힘도 조금씩 빠짐 (9도 → 6도)
     const drift = (k) => Math.sin(t / 700 + k) * 1.2 - 1.5;          // 쉬는 손은 살짝 떠서 흔들
     armL.style.transform = `rotate(${(who === "L" ? press : 0) + drift(0)}deg)`;
@@ -820,7 +841,10 @@ async function scene10(el, run) {
   // ① 밤 20:00 → 아침 08:00 (약 7.5초)
   const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
   draw(H0);
+  SFX.play("aura-fire", { volume: 0.7 });                      // 열정 오오라 화르르
+  setTimeout(() => isCurrent(run) && SFX.play("aura-fire", { volume: 0.35 }), 1500);   // 한 번 더, 사그라들며
   await fadeFromBlack(1200);
+  let lastHour = H0;
   await new Promise((done) => {
     const t0 = performance.now();
     const frame = (t) => {
@@ -830,6 +854,7 @@ async function scene10(el, run) {
       const h = H0 + (H1 - H0) * u;
       draw(h % 24);
       const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60);
+      if (hh !== lastHour) { lastHour = hh; SFX.play("clock-tick", { volume: 0.5 }); }   // 한 시간마다 똑딱
       clock.textContent = `${pad2(hh)}:${pad2(Math.floor(mm / 10) * 10)}`;
       u < 1 ? requestAnimationFrame(frame) : done();
     };
@@ -849,11 +874,11 @@ async function scene10(el, run) {
       { duration: 1100, easing: ease, fill: "forwards" });
   await wait(900);
   if (!isCurrent(run)) return;
-  const nod = (down, hold, up, depth, back) => head.animate([
+  const nod = (down, hold, up, depth, back) => (back < depth / 2 && setTimeout(() => SFX.play("nod-jolt"), down + hold), head.animate([
     { transform: "translateY(0)" },
     { transform: `translateY(${depth}px) scaleY(.97)`, offset: down / (down + hold + up), easing: "ease-out" },
     { transform: `translateY(${depth}px) scaleY(.97)`, offset: (down + hold) / (down + hold + up) },
-    { transform: `translateY(${back}px)` }], { duration: down + hold + up, easing: ease, fill: "forwards" }).finished;
+    { transform: `translateY(${back}px)` }], { duration: down + hold + up, easing: ease, fill: "forwards" }).finished);   // 번쩍 들 때 '뾰잉'
   await nod(450, 200, 130, 6, 0);                       // 꾸벅… 번쩍!
   await wait(650);
   if (!isCurrent(run)) return;
@@ -874,6 +899,7 @@ async function scene10(el, run) {
       const z = html(`<div class="zzz" style="left:${852 + (i % 3) * 16}px;top:${282 - (i % 3) * 30}px;font-size:${sizes[i % 3]}px">Z</div>`);
       el.appendChild(z);
       z.classList.add("go");
+      if (i % 6 === 0) SFX.play("snore", { volume: 0.6 });      // Z 여섯 개마다 한 번 쿠울-
       setTimeout(() => z.remove(), 2500);
       await wait(i % 3 === 2 ? 1400 : 500);
     }
@@ -897,6 +923,7 @@ async function scene10(el, run) {
     el.appendChild(b);
     b.style.left = Math.min(w.cx - 40, 1446 - b.offsetWidth) + "px";
     b.style.top = w.footY - w.height - 70 + "px";
+    SFX.play("bubble-pop");
     b.animate([{ opacity: 0, transform: "rotate(-2deg) scale(1)" }, { opacity: 1, transform: "rotate(-2deg) scale(1.15)", offset: 0.6 },
       { opacity: 1, transform: "rotate(-2deg) scale(1)" }], { duration: 250 });
     setTimeout(() => {
@@ -932,10 +959,12 @@ async function scene10(el, run) {
     const rvL = rivalSeat.querySelector(".rv-l"), rvR = rivalSeat.querySelector(".rv-r");
     const RB = "LRLR-LRRL-LRLRL--RLRL-";
     const t0 = performance.now();
+    let rLast = -1;
     const rtype = (t) => {
       if (!isCurrent(run)) return;
       const b = (t - t0) / 120, i = Math.floor(b), f = b - i, who = RB[i % RB.length];
       const p = (h) => (who === h ? Math.sin(Math.PI * f) ** 2 : 0);
+      if (i !== rLast) { rLast = i; if (who !== "-") SFX.play("type-tap", { volume: 0.15, gap: 60 }); }   // 옆방 타자 (작게)
       rvL.style.transform = `translateY(${p("L") * 3}px) rotate(${p("L") * 5}deg)`;     // 손이 아래로 톡
       rvR.style.transform = `translateY(${p("R") * 3}px) rotate(${-p("R") * 5}deg)`;
       requestAnimationFrame(rtype);
@@ -1018,11 +1047,13 @@ async function scene10(el, run) {
   const DROP = '<svg width="16" height="22" viewBox="0 0 16 22"><path d="M8 1 C11 8 15 11 15 15 A7 7 0 0 1 1 15 C1 11 5 8 8 1Z" fill="#bfe6f5" stroke="#2b2925" stroke-width="1.8"/></svg>';
   const sweat = kids.map(() => [0, 1].map(() => { const d = html(`<div class="sweat">${DROP}</div>`); el.appendChild(d); return d; }));
   const cl = (v) => Math.max(0, Math.min(1, v));
+  const sweatSnd = [];
   const fidget = (t) => {                              // 제자리에서 살짝 들썩 + 땀방울(물방울만)
     if (!isCurrent(run)) return;
     kids.forEach((k, i) => {
       const t0 = T_ALL + i * 350;
       if (t < t0) return;
+      if (!sweatSnd[i]) { sweatSnd[i] = true; SFX.play("sweat", { volume: 0.7 }); }   // 땀방울 처음 날 때 '똑'
       const j = Math.sin((t - t0) / 160 + i) * 1.6;
       k.el.style.top = k.footY - k.height + Math.abs(j) + "px";
       sweat[i].forEach((d, m) => {
@@ -1250,6 +1281,7 @@ async function scene12(el, run) {
         <span class="who">교수</span>그때, 내가 AI를 무시하지도, 시간 빈곤이 있던 학생들을 무시하지도 않았더라면...
       </div>`)
   );
+  SFX.play("ending-chime");
   await fadeFromBlack(2000);
   await wait(500);
   const [when, h1, btn, speech] = [".when", "h1", ".btn", ".end-speech"].map((s) => $(s, el));
@@ -1257,7 +1289,7 @@ async function scene12(el, run) {
   await show(h1, 1400); await wait(1200);
   await show(speech, 900); await wait(2600);
   await show(btn, 800);
-  btn.onclick = () => (location.href = location.pathname);
+  btn.onclick = () => { SFX.play("start-click"); setTimeout(() => (location.href = location.pathname), 250); };
 }
 
 /* =========================================================

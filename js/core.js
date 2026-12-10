@@ -100,11 +100,13 @@ async function fadeFromBlack(ms = 900) {
 }
 // 닫힐 때: 봉이 먼저 내려오고(0.35초) → 커튼이 밀려 들어와요(0.95초)
 async function curtainClose() {
+  SFX.play("curtain");
   curtain.classList.add("closed");
   await wait(1350);
 }
 // 열릴 때: 커튼이 먼저 화면 밖으로 나가고(0.95초) → 봉이 위로 훅 밀려 올라가요(0.3초)
 async function curtainOpen() {
+  SFX.play("curtain");
   curtain.classList.remove("closed");
   await wait(1300);
 }
@@ -232,6 +234,7 @@ function addBubble(log, { side, name, text }) {
   const b = html(`<div class="bubble ${side}"><span class="who">${name}</span><p></p></div>`);
   b.querySelector("p").textContent = text;
   log.appendChild(b);
+  SFX.play("bubble-pop");
   // FLIP: 원래 있던 말풍선들이 위로 미끄러지게
   const scale = stage.getBoundingClientRect().height / STAGE_H;
   before.forEach((oldTop, c) => {
