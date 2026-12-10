@@ -271,8 +271,27 @@ function askModal(title, text, buttons) {
   });
 }
 
+// 면담 진행 표시 (Scene2 오른쪽 위): 채운 면담 조건 수만 보여줘요 (어떤 조건인지는 비밀)
+function updateInterviewMeter(animate) {
+  let m = document.getElementById("s2-meter");
+  if (!m) {
+    m = html(`<div id="s2-meter"><div class="mt-row">면담 진행 <span class="mt-dots"></span> <span class="mt-num"></span></div><div class="mt-msg"></div></div>`);
+    document.getElementById("scene2").appendChild(m);
+  }
+  const total = CONDITIONS.length, done = total - missingConditions().length;
+  const before = m.querySelectorAll(".mt-dots i.on").length;
+  m.querySelector(".mt-dots").innerHTML = CONDITIONS.map((_, i) =>
+    `<i class="${i < done ? "on" : ""}${animate && i >= before && i < done ? " pop" : ""}"></i>`).join("");
+  m.querySelector(".mt-num").textContent = `${done} / ${total}`;
+  m.querySelector(".mt-msg").textContent = done >= total
+    ? "면담 조건을 모두 채웠어요!"
+    : `아직 만나지 못한 유형의 학생이 ${total - done}가지 남았어요`;
+  if (animate && done > before) SFX.play("count-tick");
+}
+
 async function scene2(el, run) {
   if (!S2.built) buildCards();
+  updateInterviewMeter(false);
   S2.scrollEl.scrollTop = S2.savedScroll;
   if (state.justFinished === null) return;
 
@@ -290,6 +309,7 @@ async function scene2(el, run) {
   S2.busy = false;
   if (!isCurrent(run)) return;
 
+  updateInterviewMeter(true);
   if (conditionsMet()) {
     const allDone = state.interviewed.length >= 20;
     const answer = await askModal("면담을 종료할까?",
@@ -561,7 +581,7 @@ async function scene5(el, run) {
 async function hallwayWalk(el, run, fromX, toX, next) {
   await preload([A + "bg/hallway.jpg", ...Walker.sources("prof")]);
   el.appendChild(html(`<img class="full" src="${A}bg/hallway.jpg" alt="">`));
-  const prof = new Walker(el, "prof", { height: 600, footY: 800, x: fromX, ms: 100 });
+  const prof = new Walker(el, "prof", { height: 600, footY: 800, x: fromX, ms: 100, glide: 1.75 });   // 다리 속도 그대로, 1.75배 미끄러지듯
   // "넘어가기" 버튼: 누르면 걷기를 멈추고 바로 다음 장면으로
   const skip = html(`<button class="skip-btn clickable" type="button">넘어가기 ▶▶</button>`);
   el.appendChild(skip);

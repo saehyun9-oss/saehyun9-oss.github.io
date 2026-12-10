@@ -124,7 +124,37 @@ function goToScene(n) {
   });
   const el = document.getElementById("scene" + n);
   el.classList.add("active");
+  updateProgress(n);
   SCENES[n](el, sceneRun);
+}
+
+/* ---------- 진행 단계 표시줄 (화면 왼쪽 위) ----------
+   큰 단계 5칸. 지나온 단계와 지금 단계만 이름이 보이고, 앞으로 올 단계는 빈 동그라미만 보여요 (결말 스포 방지).
+   동그라미 사이 선은 그 단계 안에서 얼마나 왔는지만큼 차올라요. */
+const STAGES = ["시작", "학생 면담", "고민", "밤샘 업무", "깨달음"];
+// 장면 번호 → [단계 번호, 그 단계 안에서 진행한 정도(0~1)]. Scene0(타이틀)은 표시줄을 숨겨요
+const SCENE_STAGE = { 1: [0, 0.5], 4: [2, 0.1], 5: [2, 0.3], 6: [2, 0.5], 7: [2, 0.7], 8: [2, 0.9],
+                      9: [3, 0.2], 10: [3, 0.6], 11: [4, 0], 12: [4, 0] };
+const progressEl = document.getElementById("progress");
+function updateProgress(n) {
+  if (!(n in SCENE_STAGE) && n !== 2 && n !== 3) { progressEl.classList.remove("show"); return; }
+  // 학생 면담 단계: 채운 면담 조건 수만큼 선이 차요
+  const [stage, frac] = n === 2 || n === 3
+    ? [1, (CONDITIONS.length - missingConditions().length) / CONDITIONS.length]
+    : SCENE_STAGE[n];
+  if (!progressEl.children.length) {
+    progressEl.innerHTML = STAGES.map((_, i) =>
+      (i ? `<span class="pg-line"><i></i></span>` : "") + `<span class="pg-step"><b></b><em></em></span>`).join("");
+  }
+  const steps = progressEl.querySelectorAll(".pg-step"), lines = progressEl.querySelectorAll(".pg-line i");
+  steps.forEach((st, i) => {
+    st.className = "pg-step" + (i < stage ? " past" : i === stage ? " now" : "");
+    st.querySelector("em").textContent = i <= stage ? STAGES[i] : "";     // 앞으로 올 단계 이름은 숨김
+  });
+  lines.forEach((ln, i) => {                       // i번째 선 = i단계와 i+1단계 사이
+    ln.style.width = (i < stage ? 100 : i === stage ? Math.round(frac * 100) : 0) + "%";
+  });
+  progressEl.classList.add("show");
 }
 
 /* ---------- 걷는 캐릭터 ----------
