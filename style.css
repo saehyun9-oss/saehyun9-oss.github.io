@@ -573,17 +573,18 @@ html, body { overscroll-behavior: none; }
   transform: scaleX(0); transition: transform 1.2s cubic-bezier(.22,1,.36,1) 1.6s;
 }
 .intro-title.on .intro-rule { transform: scaleX(1); }
-.intro-start {   /* 예전 START 버튼 모양(종이 바탕 + 손그림 테두리). 테두리는 엷은 색으로 천천히 깜박여요 */
+.intro-start {   /* 먹색 알약 버튼(후보 B). 하늘색 테두리와 바깥 빛이 천천히 깜박여요 */
   position: absolute; left: 50%; top: 548px; transform: translate(-50%, 12px); pointer-events: auto; cursor: pointer;
-  padding: 13px 52px; font-family: "IntroSerif", "Pretendard", serif; font-size: 26px; font-weight: 700; letter-spacing: .2em; text-indent: .2em;
-  color: #1f2b2a; background: var(--paper); border: 2.5px solid rgba(31,43,42,.22); border-radius: var(--wobbly); box-shadow: 2px 3px 0 rgba(0,0,0,.08);
-  opacity: 0; transition: opacity .9s ease, transform .9s cubic-bezier(.22,1,.36,1), background-color .2s, border-color .3s;
+  padding: 16px 62px; font-family: "IntroTitle3", "Pretendard", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: .28em; text-indent: .28em;
+  color: #fff; background: #1f2b2a; border: 2px solid rgba(127,176,196,.25); border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(31,43,42,.18);
+  opacity: 0; transition: opacity .9s ease, transform .9s cubic-bezier(.22,1,.36,1), background-color .25s;
 }
 .intro-start.on { opacity: 1; transform: translate(-50%, 0); animation: introBlink 2.2s ease-in-out .9s infinite; }
-.intro-start:hover { background: #fff; border-color: rgba(31,43,42,.6); animation-play-state: paused; }
+.intro-start:hover { background: #2c3d3b; border-color: rgba(127,176,196,1); animation-play-state: paused; }
 @keyframes introBlink {
-  0%, 100% { border-color: rgba(31,43,42,.18); box-shadow: 2px 3px 0 rgba(0,0,0,.08), 0 0 0 0 rgba(143,184,203,0); }
-  50% { border-color: rgba(127,176,196,.9); box-shadow: 2px 3px 0 rgba(0,0,0,.08), 0 0 0 7px rgba(143,184,203,.22); }
+  0%, 100% { border-color: rgba(127,176,196,.25); box-shadow: 0 8px 20px rgba(31,43,42,.18), 0 0 0 0 rgba(143,184,203,0); }
+  50% { border-color: rgba(127,176,196,.95); box-shadow: 0 8px 20px rgba(31,43,42,.18), 0 0 0 7px rgba(143,184,203,.25); }
 }
 
 /* ===== 진행 단계 표시줄 (왼쪽 위) ===== */
