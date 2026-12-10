@@ -338,7 +338,7 @@ async function scene3(el, run) {
   const H = 560;
   const w = (WALK[key].frameW * H) / WALK[key].frameH;
   // glide 2: 다리 움직이는 속도는 그대로 두고, 한 걸음에 2배 멀리 미끄러지듯 → 걸어 들어오고 나가는 시간이 절반
-  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4, glide: 2 });
+  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4, glide: 1.75 });
   await curtainOpen();
   await walker.walkTo(Math.min(700 - w / 2, 935 - w * 0.85));
   await wait(400);
