@@ -7,7 +7,7 @@
 const A = "assets/";
 
 /* =========================================================
-   Scene0 타이틀 (교실 → 땅 → 학교 → 하늘 → "Ai와 시간" + START)
+   Scene0 타이틀 (교실 → 땅 → 학교 → 하늘 → "당신의 하루는 24시간이 아니다." + START)
    세로로 긴 한 장(위에서부터): 흰 하늘 900 · 학교 그림 2912 · 땅 1260 · 땅+교실 그림 1576  = 6648px
    구름 두 개는 따로 떼어 낸 그림이라 조금 느리게 따라 올라오고, 제목 전에 양옆으로 밀려나요
    ========================================================= */
@@ -42,7 +42,7 @@ async function scene0(el, run) {
                   [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
   const title = html(`<div class="intro-title">
       <svg width="0" height="0" style="position:absolute"><filter id="introWC"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
-      <div class="intro-wash"></div><h1>Ai와 시간</h1>
+      <div class="intro-wash"></div><h1>당신의 하루는<br>24시간이 아니다.</h1>
       <button class="intro-start clickable" type="button">START</button></div>`);
   el.append(col, ...clouds.map(([c]) => c), title);
   const camTo = (y, v = 0) => {

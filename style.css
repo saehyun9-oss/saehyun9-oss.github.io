@@ -529,7 +529,7 @@ html, body { overscroll-behavior: none; }
 .intro-col { position: absolute; left: 0; top: 0; width: 1456px; will-change: transform; }
 .intro-col img { position: absolute; left: 0; width: 1456px; display: block; }
 .intro-title { position: absolute; inset: 0; z-index: 5; pointer-events: none; text-align: center; }
-/* 제목: 수채 붓글씨 (글꼴 assets/fonts/intro_title.woff2 = 동해독도체) — 붓으로 쓰듯 왼쪽부터 드러나요 */
+/* 제목: 수채 붓글씨, 두 줄 (글꼴 assets/fonts/intro_title.woff2 = 동해독도체) — 붓으로 쓰듯 왼쪽부터 드러나요 */
 @font-face { font-family: "IntroTitle"; src: url(assets/fonts/intro_title.woff2) format("woff2"); font-display: block; }
 /* 제목 자리의 구름 두 개: 제목이 나오기 전에 양옆으로 밀려나요 */
 .intro-cloud { position: absolute; z-index: 1; transition: transform 1.8s cubic-bezier(.3,.05,.25,1); }
@@ -543,8 +543,8 @@ html, body { overscroll-behavior: none; }
 }
 .intro-title.on .intro-wash { opacity: 1; transform: none; }
 .intro-title h1 {
-  position: absolute; left: 0; right: 0; top: 175px; margin: 0;
-  font-family: "IntroTitle", "Pretendard", sans-serif; font-size: 270px; font-weight: 400; line-height: 1.1; letter-spacing: .01em;
+  position: absolute; left: 0; right: 0; top: 150px; margin: 0;
+  font-family: "IntroTitle", "Pretendard", sans-serif; font-size: 170px; font-weight: 400; line-height: 1.05; letter-spacing: .01em;
   background: linear-gradient(172deg, #8fd6ca 0%, #4fb3a6 42%, #6fc7ba 68%, #33968a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
   filter: url(#introWC) drop-shadow(0 2px 6px rgba(70,165,151,.18));
