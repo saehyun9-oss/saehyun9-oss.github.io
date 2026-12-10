@@ -44,13 +44,13 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 #curtain { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
 /* 커튼: 코드로 그린 흰 천 (처음 디자인 + 올려 주신 그림의 부드러운 주름·검은 고리 느낌). 봉 없이 고리가 화면 맨 위부터 보여요 */
 #curtain .cloth {
-  position: absolute; top: 0; bottom: 0; width: 51%; opacity: 0;
+  position: absolute; top: 0; bottom: 0; width: 53.5%; opacity: 0;
   transition: transform .95s cubic-bezier(.65,0,.35,1), opacity .95s ease;
 }
 /* 천 몸통: 그라데이션 없이 평면으로 칠한 흰 천 + 비스듬한 회색 주름 (위는 고리 따라 살짝 울퉁불퉁) */
 #curtain .cloth::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 22px; bottom: -10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 743 800' preserveAspectRatio='none'%3E%3Cpolygon points='0,9 62,4 124,9 186,4 248,9 310,4 372,9 434,4 496,9 558,4 620,9 682,4 744,9 806,4 743,8 740,180 743,330 739,520 742,680 740,800 0,800 0,9' fill='%23f4f5f3'/%3E%3Cpolygon points='96,12 140,12 166,800 88,800' fill='%23e9eae7'/%3E%3Cpolygon points='124,12 138,12 160,800 132,800' fill='%23e2e4e0'/%3E%3Cpolygon points='282,12 330,12 344,430 336,800 258,800 270,430' fill='%23e9eae7'/%3E%3Cpolygon points='440,12 486,12 474,800 398,800' fill='%23e9eae7'/%3E%3Cpolygon points='470,12 484,12 468,800 440,800' fill='%23e2e4e0'/%3E%3Cpolygon points='598,12 640,12 668,800 604,800' fill='%23e9eae7'/%3E%3Cpolygon points='704,12 740,12 740,800 712,800' fill='%23e2e4e0'/%3E%3C/svg%3E") no-repeat;
+  content: ""; position: absolute; left: 0; right: 0; top: 22px; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 743 800' preserveAspectRatio='none'%3E%3Cpolygon points='0,15 31,7 62,2 93,7 124,15 155,7 186,2 217,7 248,15 279,7 310,2 341,7 372,15 403,7 434,2 465,7 496,15 527,7 558,2 589,7 620,15 651,7 682,2 713,7 743,14 735,60 743,150 729,260 739,370 725,480 737,590 727,700 734,794 600,799 470,790 330,798 190,788 60,797 0,792 0,15' fill='%23f4f5f3'/%3E%3Cpolygon points='150,16 200,16 214,420 206,796 116,792' fill='%23e9eae7'/%3E%3Cpolygon points='186,16 198,16 204,794 176,794' fill='%23e2e4e0'/%3E%3Cpolygon points='392,16 440,16 470,798 370,796' fill='%23e9eae7'/%3E%3Cpolygon points='600,16 650,16 686,797 610,798 626,380' fill='%23e9eae7'/%3E%3Cpolygon points='636,16 648,16 684,797 660,797' fill='%23e2e4e0'/%3E%3C/svg%3E") no-repeat;
   background-size: 100% 100%;
   filter: drop-shadow(0 6px 14px rgba(0,0,0,.16));
 }
