@@ -661,7 +661,7 @@ async function endingScene11(el, run) {
       setTimeout(() => {                                         // 질문 한 줄: 마지막 대사 아래 ~ 화면 맨 아래 사이의 가운데
         const ask = scr.querySelector(".pask");
         const low = Math.max(...[...scr.querySelectorAll(".pquote")].map((q) => q.offsetTop + q.offsetHeight + q.offsetParent.offsetTop));
-        ask.style.top = Math.round((low + 816) / 2 - ask.offsetHeight / 2) + "px";
+        ask.style.top = Math.round((low + 816) / 2 - ask.offsetHeight / 2 - 14) + "px";   // 가운데보다 살짝 위
       }, 520);
       await next();
       for (const step of P.data(L)) {
