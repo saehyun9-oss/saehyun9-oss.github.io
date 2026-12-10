@@ -117,6 +117,12 @@
   background: rgba(255,255,255,.07); text-wrap: balance;
   opacity: 0; transform: translateY(12px); transition: opacity .5s .15s, transform .5s .15s; }
 .s-quote .pquote { opacity: 1; transform: none; }
+/* 그런데, 다음에 가운데 아래 질문 한 줄 (위 글과 여백을 두고 화면 아래쪽에) */
+.pask { position: absolute; left: 0; width: 1456px; bottom: 26px; text-align: center;
+  font-size: 30px; font-weight: 800; color: #f3efe4;
+  opacity: 0; transform: translateY(12px); transition: opacity .6s .7s, transform .6s .7s; }
+.pask small { display: block; margin-top: 8px; font-size: 18px; font-weight: 500; color: #b8b0a0; }
+.s-quote .pask { opacity: 1; transform: none; }
 
 /* ----- 그래프 층: 왼쪽 글 패널 고정 + 오른쪽 그래프 ----- */
 .e-chart { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; overflow: hidden; }

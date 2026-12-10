@@ -175,6 +175,7 @@ const B_GROUPS = [[40, EC.SKY_M, "질문·확인 모두 잘함"], [32, EC.RED, "
                   [18, EC.SAND_M, "둘 다 서툶"], [10, EC.BLUE, "확인은 잘, 질문은 서툶"]];
 const PAIRS = {
   B: { title: "과제 점수의 착시", end: "과제 점수는 실력의 전부가 아니었습니다.",
+    ask: ["과제 점수만으로는 알 수 없습니다. 무엇이 달랐을까요?", "두 사람 모두 AI에게 질문을 잘 합니다. 차이는 AI의 답을 확인하느냐에 있었습니다."],
     data: (L) => [
       { crowd: { groups: B_GROUPS, cols: 5, track: { g: 1, num: L.number } },
         kicker: "AI를 쓰는 대학생 100명이라면", text: `질문을 잘 쓰는 능력이 ${em("답을 확인하는 능력", EC.RED)}으로 이어지지는 않았습니다.` },
@@ -182,6 +183,7 @@ const PAIRS = {
       { sentence: "AI가 대신할 수 있는 과제가 많은 과목에서 A 학점이 늘었지만, 강의실 시험에서는 같은 정도로 오르지 않았습니다." },
     ] },
   A: { title: "같은 실력, 다른 시간", end: "시간이 모자란 건 관리 능력만의 문제가 아니었습니다.",
+    ask: ["같은 과제, 다른 시간. 무엇이 달랐을까요?", "두 사람 모두 AI를 씁니다. 차이는 무료로 쓰느냐, 돈을 내고 쓰느냐에 있었습니다."],
     data: (L) => [
       { bars: [[8.3, EC.STEEL, "무료로 쓰는 사람"], [11.4, EC.ORANGE, "내 돈으로 유료 구독"]], unit: "%", scale: 30,
         kicker: "일하는 사람이 AI로 아낀 업무시간", text: `무료로 쓰는 사람은 8.3%, ${em("내 돈으로 유료 구독하는 사람", EC.ORANGE)}은 11.4%였습니다.` },
@@ -189,6 +191,7 @@ const PAIRS = {
         kicker: "AI를 쓰는 20대 100명이라면", text: `지금 유료로 구독 중인 사람은 ${em("30명", EC.ORANGE)}입니다.` },
     ] },
   C: { title: "안 쓰는 데는 이유가 있었다", end: "쓰지 않는 이유는 사람마다 달랐습니다.",
+    ask: ["한 사람은 쓰고, 한 사람은 쓰지 않습니다. 왜일까요?", "AI를 쓰지 않는 데에는 게으름이 아닌, 저마다의 이유가 있었습니다."],
     data: (L) => [
       { crowd: { groups: [[92, EC.STEEL_M, "써 봄"], [8, EC.ORANGE, "써 보지 않음"]], cols: 10, track: { g: 1, num: L.number } },
         kicker: "20대 100명이라면", text: `92명은 생성형 AI를 써 봤고, ${em("8명", EC.ORANGE)}은 써 보지 않았습니다.` },
@@ -196,6 +199,7 @@ const PAIRS = {
         kicker: "한 대학 학생 100명이라면", text: `${em("67명", EC.ORANGE)}은 수업에서 AI 활용 지침을 들어 본 적이 없습니다.` },
     ] },
   D: { title: "노력이 부족했던 걸까", end: "모두 쓰지만, 모두 같은 걸 얻지는 않았습니다.",
+    ask: ["같은 노력, 다른 결과. 무엇이 달랐을까요?", "두 사람 모두 AI를 씁니다. 차이는 ‘얼마나 깊게’ 쓰느냐에 있었습니다."],
     data: () => [
       { crowd: { groups: [[95, EC.SKY, "AI를 씀"], [5, EC.SAND_M, "그 외"]], cols: 10 },
         kicker: "영국 대학생 100명이라면", text: `${em("95명", EC.SKY)}은 AI를 씁니다.` },
@@ -645,7 +649,8 @@ async function endingScene11(el, run) {
           <div class="pgraph">${gradeGraph(s.number, 430)}</div>
           <div class="pthink"><span>면담 때 당신의 생각</span>${state.judgments[s.number]?.text || ""}</div>
           <div class="pquote">“${QUOTES[pair.id][s.number] || ""}”</div></div>`;
-      const scr = await showFull(`<h1 class="e-h big">${P.title}</h1>${side(L, "l")}${side(R, "r")}`, "pair-screen");
+      const scr = await showFull(`<h1 class="e-h big">${P.title}</h1>${side(L, "l")}${side(R, "r")}
+        <div class="pask">${P.ask[0]}<small>${P.ask[1]}</small></div>`, "pair-screen");
       SFX.play("photo-place");
       await next();
       scr.classList.add("s-graph"); SFX.play("graph-drop");      // 성적 그래프가 위에서 떨어짐
