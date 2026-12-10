@@ -547,6 +547,7 @@ function cycleHTML() {
 function startCycle(scr, run) {
   const { CX, CY, R } = CYC, X0 = CX - R;
   const H = 36, NFR = 8, N0 = 40, N1 = 110, GAP = 170;
+  const N2 = 220, POUR_MS = 4500, POUR_G = 1000;   // 원이 밀려난 뒤 위에서 쏟아지는 학생 수·시간·중력
   const A0 = -84, A1 = 260;
   const COLS = [EC.SKY, EC.ORANGE, EC.RED, EC.BLUE];
   const rnd = (k) => { const x = Math.sin(k * 127.1 + 31.7) * 43758.5; return x - Math.floor(x); };
@@ -610,27 +611,52 @@ function startCycle(scr, run) {
   const surf = [];
   for (let x = 0; x <= 2 * R; x++) surf[x] = ringY(x);
   const segMin = (a, b) => { let m = Infinity; for (let x = a; x <= b; x++) m = Math.min(m, surf[x]); return m; };
-  function pickSlot(i, w, h) {
-    const want = R + (rnd(i + 11) + rnd(i + 12) + rnd(i + 13) - 1.5) * 115;
+  // 몸 아래 받침 높이(rest)와, 그 높이에서 원 벽 안에 다 들어가는지(ok)
+  function restAt(c, w, h) {
+    const a = Math.max(0, (c - w / 2) | 0), b = Math.min(2 * R, (c + w / 2) | 0);
+    const t1 = a + ((b - a) / 3) | 0, t2 = a + ((2 * (b - a)) / 3) | 0;
+    const yL = segMin(a, t1), yM = segMin(t1, t2), yR = segMin(t2, b);
+    const sorted = [yL, yM, yR].sort((p, q) => p - q), rest = sorted[1];   // 두 번째로 높은 받침 = 눕는 높이
+    const hw = Math.sqrt(Math.max(0, R * R - (rest - h * 0.2 - CY) ** 2)) - 6;
+    return { a, b, rest, yL, yR, ok: a >= R - hw && b <= R + hw,
+      poke: Math.max(0, rest - sorted[0] - h * 0.75),    // 한 곳이 몸을 너무 뚫고 올라옴
+      hang: Math.max(0, sorted[2] - rest - h * 0.9) };   // 한쪽 끝 아래가 너무 빔
+  }
+  // 쏟아지는 학생들이 채울 목표 산 모양: 꼭대기는 원 높이의 약 60%, 왼쪽은 비스듬한 비탈, 오른쪽은 벽까지
+  function pourTarget(x) {
+    const u = (x - R) / R, top = CY - 0.2 * R, sm = (t) => t * t * (3 - 2 * t);
+    if (u < -0.22) return top + (0.76 * R) * sm(Math.min(1, (-0.22 - u) / 0.64));
+    if (u > 0.5) return top + (0.5 * R) * sm(Math.min(1, (u - 0.5) / 0.47));
+    return top + Math.abs(u - 0.14) * 30;
+  }
+  function pickSlot(i, w, h, pour) {
+    const lo = w / 2 + 8, hi = 2 * R - w / 2 - 8;
     let best = null;
-    for (let dx = -60; dx <= 60; dx += 4) {
-      const c = Math.round(want + dx), a = Math.max(0, (c - w / 2) | 0), b = Math.min(2 * R, (c + w / 2) | 0);
-      if (b - a < 6) continue;
-      const t1 = a + ((b - a) / 3) | 0, t2 = a + ((2 * (b - a)) / 3) | 0;
-      const yL = segMin(a, t1), yM = segMin(t1, t2), yR = segMin(t2, b);
-      const sorted = [yL, yM, yR].sort((p, q) => p - q);
-      const rest = sorted[1];                                  // 두 번째로 높은 받침 = 눕는 높이
-      const poke = Math.max(0, rest - sorted[0] - h * 0.75);   // 한 곳이 몸을 너무 뚫고 올라오면 감점
-      const hang = Math.max(0, sorted[2] - rest - h * 0.9);    // 한쪽 끝 아래가 너무 비면 감점
-      const score = rest - Math.abs(dx) * 0.35 - poke * 1.5 - hang * 1.5;
-      if (!best || score > best.score) best = { score, c, a, b, rest, yL, yR };
+    if (pour) {
+      // 목표 모양보다 가장 많이 모자란 곳으로 → 아래부터 차오르며 산 모양이 돼요
+      for (let k = 0; k < 14; k++) {
+        const c = Math.round(lo + rnd(i * 17 + k) * (hi - lo)), q = restAt(c, w, h);
+        if (!q.ok) continue;
+        const score = q.rest - pourTarget(c) + rnd(i * 31 + k) * 10;
+        if (!best || score > best.score) { best = q; best.score = score; best.c = c; }
+      }
+    } else {
+      const want = R + (rnd(i + 11) + rnd(i + 12) + rnd(i + 13) - 1.5) * 115;
+      for (let dx = -60; dx <= 60; dx += 4) {
+        const c = Math.round(Math.max(lo, Math.min(hi, want + dx))), q = restAt(c, w, h);
+        if (!q.ok) continue;
+        const score = q.rest - Math.abs(dx) * 0.35 - q.poke * 1.5 - q.hang * 1.5;
+        if (!best || score > best.score) { best = q; best.score = score; best.c = c; }
+      }
     }
+    if (!best) { best = restAt(R, w, h); best.c = R; }
     const snap = surf.slice();
     let sl = Math.atan((best.yR - best.yL) / (best.b - best.a + 1)) * 180 / Math.PI;
     sl = Math.max(-12, Math.min(12, sl * 0.45));
     const tilt = sl + (rnd(i + 21) * 2 - 1) * 4;
-    const yb = best.rest + h * 0.3, k = Math.tan(rad(tilt));
-    for (let x = best.a; x <= best.b; x++) surf[x] = Math.min(surf[x], yb - h * 0.7 + (x - best.c) * k);
+    const ov = 0.3;   // 몸 높이의 30%는 아래 학생과 겹쳐 누워요
+    const yb = best.rest + h * ov, k = Math.tan(rad(tilt));
+    for (let x = best.a; x <= best.b; x++) surf[x] = Math.min(surf[x], yb - h * (1 - ov) + (x - best.c) * k);
     return { x: X0 + best.c, y: yb - h / 2, a: tilt, flip: rnd(i + 31) < 0.4, snap };
   }
 
@@ -677,7 +703,81 @@ function startCycle(scr, run) {
     const arc = (Math.abs(r.th1 - th) * Math.PI * R) / 180;
     r.d1 = arc < 4 ? 0 : 250 + Math.sqrt(arc) * 45;
     r.d2 = 250 + Math.abs(X0 + ex - r.to.x) * 4;
+    r.a0 = r.th1 - 90;
     pileL.appendChild(r.el);
+  }
+
+  // 위에서 쏟아지는 학생들: 원 위쪽 끊긴 틈으로 한 줄기로 떨어져 더미 위에 부딪힌 뒤 옆으로 미끄러져 쌓여요
+  const pr = [];
+  let pourOn = false, pourT = null, lastThud = 0;
+  function makePour() {
+    if (pr.length) return;
+    const gapX = CX + R * Math.cos(rad(-92));
+    for (let j = 0; j < N2; j++) {
+      const i = N0 + N1 + j, v = pickVar(i);
+      const el = document.createElement("div"); el.className = "rn"; el.innerHTML = "<i><b></b></i>";
+      const inner = el.firstChild, shade = inner.firstChild;
+      inner.style.background = COLS[i % COLS.length];
+      el.style.opacity = 0;
+      pileL.appendChild(el);
+      const r = { i, v, el, inner, shade, state: "pour", start: (j / N2) * POUR_MS + rnd(i + 3) * 40,
+        x0: gapX + (rnd(i + 41) - 0.5) * 30, drift: (rnd(i + 42) - 0.5) * 14,
+        spin0: rnd(i + 43) * 360, spinV: (rnd(i + 44) - 0.5) * 500, flip: rnd(i + 45) < 0.5 };
+      setFall(r, Math.floor(rnd(i + 46) * r.v.fr.length));
+      pr.push(r);
+    }
+  }
+  function startPour() {
+    makePour(); pourOn = true; pourT = null;
+    SFX.play("intro-whoosh");
+    requestAnimationFrame(frame);
+  }
+  function pourFrame(now) {
+    if (pourT === null) pourT = now;
+    const t = now - pourT, Y0 = CY - CY / 0.88 - 60;   // 화면 위쪽 바깥에서 시작
+    let all = true;
+    for (const r of pr) {
+      if (r.state === "down") continue;
+      all = false;
+      if (t < r.start) continue;
+      if (r.state === "pour") {
+        const e = (t - r.start) / 1000;
+        const x = r.x0 + r.drift * e, y = Y0 + 150 * e + 0.5 * POUR_G * e * e, a = r.spin0 + r.spinV * e;
+        r.el.style.opacity = 1;
+        const ix = Math.max(0, Math.min(2 * R, Math.round(x - X0)));
+        if (y + r.fh * 0.3 >= surf[ix]) {
+          // 더미에 닿음 → 누운 그림으로 바꾸고 자리를 정해 표면을 따라 미끄러져요
+          setFall(r, r.v.fr.length - 1);
+          r.to = pickSlot(r.i, r.fw, r.fh, true); r.to.flip = r.flip;
+          r.edgeX = ix; r.d1 = 0; r.d2 = 200 + Math.abs(x - r.to.x) * 3;
+          r.a0 = ((((a + 180) % 360) + 360) % 360) - 180;
+          r.state = "travel"; r.tAt = t;
+          if (now - lastThud > 140) { lastThud = now; SFX.play("step", { volume: 0.25 }); }
+        } else place(r, x, y, a, r.flip);
+      }
+      if (r.state === "travel") travelStep(r, t);
+    }
+    return all;
+  }
+
+  function travelStep(r, t) {
+    const e = t - r.tAt, g = r.to;
+    let x, y, a;
+    if (e < r.d1) {
+      const u = e / r.d1, th = r.th0 + (r.th1 - r.th0) * u * u;   // 점점 빨라지며 미끄러짐
+      const rr = R - 4 - r.fh / 2;
+      x = CX + rr * Math.cos(rad(th)); y = CY + rr * Math.sin(rad(th)); a = th - 90;
+    } else {
+      const u = Math.min(1, (e - r.d1) / r.d2), k = 1 - (1 - u) ** 3;   // 더미 위로 밀려 올라가며 멈춤
+      const sx = X0 + r.edgeX; x = sx + (g.x - sx) * k;
+      const ix = Math.max(2, Math.min(2 * R - 2, Math.round(x - X0))), sn = g.snap;
+      const sy = Math.min(sn[ix - 2], sn[ix], sn[ix + 2]) - r.fh / 2 + r.fh * 0.2;
+      y = sy + (g.y - sy) * (u > 0.8 ? (u - 0.8) / 0.2 : 0);
+      const slope = (Math.atan2(sn[Math.min(2 * R, ix + 6)] - sn[Math.max(0, ix - 6)], 12) * 180) / Math.PI;
+      const a0 = r.a0; a = a0 + (slope - a0) * Math.min(1, u * 3); a = a + (g.a - a) * u;
+      if (u >= 1) { r.state = "down"; x = g.x; y = g.y; a = g.a; }
+    }
+    place(r, x, y, a, g.flip);
   }
 
   let t0 = null, prev = 0, ended = false, stopped = false, finished = false, lastLit = -2, resolveDone;
@@ -697,16 +797,22 @@ function startCycle(scr, run) {
     }
     later(() => {
       grp.classList.add("shift");
-      later(() => {
-        scr.querySelector(".cyc-vl").classList.add("on"); scr.querySelector(".cyc-p").classList.add("on");
-        SFX.play("text-in"); resolveDone();
-      }, 1300);
+      later(startPour, 1400);
     }, 900);
   }
 
+  function showText() {
+    scr.querySelector(".cyc-vl").classList.add("on"); scr.querySelector(".cyc-p").classList.add("on");
+    SFX.play("text-in"); resolveDone();
+  }
   function frame(now) {
     if (stopped || finished) return;
     if (!isCurrent(run)) { stop(); return; }
+    if (pourOn) {
+      if (pourFrame(now)) { pourOn = false; later(showText, 600); return; }
+      requestAnimationFrame(frame); return;
+    }
+    if (ended) return;
     if (t0 === null) { t0 = now; prev = now; }
     const dt = Math.min(50, now - prev) / 1000; prev = now;
     const t = now - t0;
@@ -743,25 +849,7 @@ function startCycle(scr, run) {
         if (t - r.tAt > 260 * (nf - 1) + 450) startTravel(r, t);
         else { const c = fallCenter(r); place(r, c.x, c.y, c.a, false); }
       }
-      if (r.state === "travel") {
-        const e = t - r.tAt, g = r.to;
-        let x, y, a;
-        if (e < r.d1) {
-          const u = e / r.d1, th = r.th0 + (r.th1 - r.th0) * u * u;   // 점점 빨라지며 미끄러짐
-          const rr = R - 4 - r.fh / 2;
-          x = CX + rr * Math.cos(rad(th)); y = CY + rr * Math.sin(rad(th)); a = th - 90;
-        } else {
-          const u = Math.min(1, (e - r.d1) / r.d2), k = 1 - (1 - u) ** 3;   // 더미 위로 밀려 올라가며 멈춤
-          const sx = X0 + r.edgeX; x = sx + (g.x - sx) * k;
-          const ix = Math.max(2, Math.min(2 * R - 2, Math.round(x - X0))), sn = g.snap;
-          const sy = Math.min(sn[ix - 2], sn[ix], sn[ix + 2]) - r.fh / 2 + r.fh * 0.2;
-          y = sy + (g.y - sy) * (u > 0.8 ? (u - 0.8) / 0.2 : 0);
-          const slope = (Math.atan2(sn[Math.min(2 * R, ix + 6)] - sn[Math.max(0, ix - 6)], 12) * 180) / Math.PI;
-          const a0 = r.th1 - 90; a = a0 + (slope - a0) * Math.min(1, u * 3); a = a + (g.a - a) * u;
-          if (u >= 1) { r.state = "down"; x = g.x; y = g.y; a = g.a; }
-        }
-        place(r, x, y, a, g.flip);
-      }
+      if (r.state === "travel") travelStep(r, t);
     }
     const anyRun = rs.some((r) => r.state === "run" || r.state === "tired");
     const cur = t > 2200 && anyRun ? Math.floor((t - 2200) / 900) % 4 : -1;
@@ -788,6 +876,14 @@ function startCycle(scr, run) {
       const g = pickSlot(r.i, r.fw, r.fh);
       pileL.appendChild(r.el); r.state = "down"; place(r, g.x, g.y, g.a, g.flip);
     }
+    makePour();
+    for (const r of pr) {
+      if (r.state === "down") continue;
+      if (r.state === "pour") { setFall(r, r.v.fr.length - 1); r.to = pickSlot(r.i, r.fw, r.fh, true); r.to.flip = r.flip; }
+      const g = r.to; r.el.style.opacity = 1; r.state = "down"; place(r, g.x, g.y, g.a, g.flip);
+    }
+    pourOn = false;
+    scr._cycSurf = surf;
     showEnd(true);
   }
   function stop() { stopped = true; tm.forEach(clearTimeout); resolveDone(); }
