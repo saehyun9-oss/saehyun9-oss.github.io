@@ -13,11 +13,11 @@ const A = "assets/";
    ========================================================= */
 // 카메라 키프레임 [시간(초), 화면 맨 위가 보는 위치(px), 속도(px/초, 위로 = 음수)] — 사이를 부드럽게 이어요
 const INTRO_CAM = [
-  [0, 5832, 0], [1.6, 5832, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아짐)
-  [3.2, 5440, -520],                // 교실 → 땅: 천천히 출발
-  [4.6, 3000, -2100],               // 길어진 땅: 확 빠르게 통과
-  [5.4, 750, -3600],                // 학교를 지나 하늘로: 훨씬 더 빠르게 가속
-  [5.85, 0, 0],                     // 맨 위 흰 하늘에서 멈춤
+  [0, 5832, 0], [3.0, 5832, 0],     // 교실을 보며 멈춤 (그동안 화면이 밝아지고 학생들이 움직여요)
+  [4.6, 5440, -520],                // 교실 → 땅: 천천히 출발
+  [6.0, 3000, -2100],               // 길어진 땅: 확 빠르게 통과
+  [6.8, 750, -3600],                // 학교를 지나 하늘로: 훨씬 더 빠르게 가속
+  [7.25, 0, 0],                     // 맨 위 흰 하늘에서 멈춤
 ];
 function introCam(t) {
   const K = INTRO_CAM;
@@ -29,15 +29,37 @@ function introCam(t) {
   const v = ((6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * h * v0 + (-6 * u2 + 6 * u) * p1 + (3 * u2 - 2 * u) * h * v1) / h;
   return [y, v];
 }
+// 교실 학생 배치표 [그림 이름, 왼쪽, 위, 너비, 움직임] — 빈 교실 그림(1456×816) 기준 위치예요.
+// 표 순서 = 겹치는 순서(아래쪽 학생일수록 앞). 움직임 이름은 style.css의 .ic-○○ 과 짝이에요.
+const INTRO_KIDS = [   // [그림, 왼쪽, 위, 너비, 움직임, 발끝 높이]
+  ["6", 1292, 60, 101, "type", 247], ["11", 1350, 97, 93, "type", 285], ["3b", 576, 29, 137, "wave", 310], ["1", 502, 77, 129, "breathe", 311],
+  ["5", 1041, 27, 218, "chat", 319], ["2", 151, 28, 284, "laugh", 320], ["4", 124, 103, 111, "breathe", 343], ["7", 700, 142, 127, "run", 396],
+  ["9", 834, 219, 125, "run", 459], ["10", 615, 247, 103, "run left", 476], ["8", 1060, 349, 151, "point", 615], ["14", 279, 323, 130, "nod", 622],
+  ["3a", 37, 366, 265, "breathe", 650], ["13", 338, 473, 144, "groove", 761], ["12", 77, 457, 134, "breathe", 768],
+];
 async function scene0(el, run) {
   const SKY = 900, SCHOOL_H = 2912, GROUND_H = 1260;
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_ground.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp"]);
+  await preload([A + "bg/intro_school.webp", A + "bg/intro_ground.webp", A + "bg/intro_lower.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp",
+                 A + "intro/classroom.webp", ...INTRO_KIDS.map(([n]) => A + `intro/st${n}.webp`)]);
   el.style.background = "#fff";
   const col = html(`<div class="intro-col">
       <img src="${A}bg/intro_school.webp" style="top:${SKY}px;height:${SCHOOL_H}px" alt="">
       <img src="${A}bg/intro_ground.webp" style="top:${SKY + SCHOOL_H}px;height:${GROUND_H}px" alt="">
       <img src="${A}bg/intro_lower.webp" style="top:${SKY + SCHOOL_H + GROUND_H}px;height:1576px" alt="">
     </div>`);
+  // 교실: 땅+교실 그림의 액자 자리(왼쪽 116, 위 825, 0.84배)에 빈 교실 + 학생들을 따로 얹어요
+  const room = html(`<div class="intro-room" style="top:${SKY + SCHOOL_H + GROUND_H + 825}px"><img class="ir-bg" src="${A}intro/classroom.webp" alt=""></div>`);
+  const kids = INTRO_KIDS.map(([n, x, y, w, move, foot], i) => {
+    const k = html(`<div class="ir-kid ${move.includes("left") ? "dash-l" : move === "run" ? "dash" : ""}" style="left:${x}px;top:${y}px;width:${w}px;z-index:${i + 1}">
+        <img class="ic-${move.split(" ")[0]}" src="${A}intro/st${n}.webp" alt="" style="animation-delay:${(-(i * 0.37) % 1.9).toFixed(2)}s"></div>`);
+    room.append(k);
+    return [k, Math.min(1, Math.max(0, (foot - 240) / 530))];     // 깊이: 0 = 뒤쪽, 1 = 앞쪽
+  });
+  col.append(room);
+  // 패럴랙스: 마우스를 따라 앞줄 학생일수록 많이 움직이고, 화면이 올라갈 때도 앞줄이 더 빨리 내려가요
+  let mx = 0, my = 0, rise = 0;
+  const layer = () => kids.forEach(([k, d]) => (k.style.transition = rise ? "none" : "", k.style.transform = `translate(${(-mx * 14 * d).toFixed(1)}px, ${(-my * 6 * d + rise * (0.08 + 0.32 * d)).toFixed(1)}px)`));
+  el.onmousemove = (e) => { const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; layer(); };
   const clouds = [[html(`<img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;width:698px" alt="">`), 73],
                   [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
   const title = html(`<div class="intro-title">
@@ -50,6 +72,8 @@ async function scene0(el, run) {
     const blur = Math.min(3, Math.max(0, Math.abs(v) - 900) / 600 * 1.6);    // 아주 빠를 때만 살짝 흐려짐(잔상, 최대 3px)
     col.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     clouds.forEach(([c, top]) => (c.style.top = top - y * 0.82 + "px"));     // 구름은 조금 느리게(깊이감)
+    const r2 = Math.min(900, INTRO_CAM[0][1] - y);                             // 교실이 화면에 있는 동안만 계산
+    if (r2 !== rise) { rise = r2; layer(); }
   };
 
   // ① 교실이 밝아지며 나타나고 → 땅 → 학교 → 하늘 (약 6.6초)
@@ -63,14 +87,15 @@ async function scene0(el, run) {
     const f = (now) => {
       if (!isCurrent(run)) return done();
       const t = (now - t0) / 1000;
-      if (!w1 && t > 1.7) { w1 = true; SFX.play("intro-whoosh", { volume: 0.6 }); }    // 교실 → 땅
-      if (!w2 && t > 4.4) { w2 = true; SFX.play("intro-whoosh"); }                     // 학교 → 하늘 (더 크게)
+      if (!w1 && t > 3.1) { w1 = true; SFX.play("intro-whoosh", { volume: 0.6 }); }    // 교실 → 땅
+      if (!w2 && t > 5.8) { w2 = true; SFX.play("intro-whoosh"); }                     // 학교 → 하늘 (더 크게)
       camTo(...introCam(t));
       t < END ? requestAnimationFrame(f) : done();
     };
     requestAnimationFrame(f);
   });
   if (!isCurrent(run)) return;
+  el.onmousemove = null; room.remove();          // 교실은 화면 밖이라 치워요(움직임 계산 멈춤)
 
   // ② 구름이 양옆으로 → 제목 → START
   await wait(200);

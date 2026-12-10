@@ -514,6 +514,35 @@ html, body { overscroll-behavior: none; }
 .intro-col { position: absolute; left: 0; top: 0; width: 1456px; will-change: transform; }
 .intro-col img { position: absolute; left: 0; width: 1456px; display: block; }
 .intro-title { position: absolute; inset: 0; z-index: 5; pointer-events: none; text-align: center; }
+/* 교실(빈 교실 + 누끼 학생들). 1456×816 그대로 만들고 0.84배로 줄여 액자 자리에 맞춰요 */
+.intro-room { position: absolute; left: 116px; width: 1456px; height: 816px; transform: scale(.84); transform-origin: 0 0; overflow: hidden; }
+.intro-room .ir-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ir-kid { position: absolute; will-change: transform; transition: transform .25s ease-out; }
+.ir-kid img { display: block; width: 100%; transform-origin: 50% 100%; animation-duration: 3.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+/* 학생 움직임 (모두 발끝 기준) */
+.ic-breathe { animation-name: icBreathe; }
+@keyframes icBreathe { 50% { transform: scale(1.012, 1.022); } }
+.ic-type { animation-name: icType; animation-duration: .9s !important; }
+@keyframes icType { 30% { transform: translateY(-1.5px) rotate(-.6deg); } 60% { transform: translateY(0); } }
+.ic-wave { animation-name: icWave; animation-duration: 1.4s !important; }
+@keyframes icWave { 25% { transform: rotate(2.4deg) translateY(-3px); } 75% { transform: rotate(-1deg); } }
+.ic-chat { animation-name: icChat; animation-duration: 2.6s !important; }
+@keyframes icChat { 30% { transform: rotate(-1.6deg) scaleY(1.01); } 60% { transform: rotate(.8deg); } }
+.ic-laugh { animation-name: icLaugh; animation-duration: .8s !important; }
+@keyframes icLaugh { 50% { transform: translateY(-4px) scale(1.006, .99); } }
+.ic-run { animation-name: icRun; animation-duration: .5s !important; animation-timing-function: cubic-bezier(.3,0,.7,1) !important; }
+@keyframes icRun { 50% { transform: translateY(-7px) rotate(1.5deg); } }
+.ic-point { animation-name: icPoint; animation-duration: 1.1s !important; }
+@keyframes icPoint { 20% { transform: rotate(-1.8deg) translateX(-3px); } 40% { transform: none; } }
+.ic-nod { animation-name: icNod; animation-duration: 2.2s !important; }
+@keyframes icNod { 40% { transform: rotate(-1.2deg); } 55% { transform: rotate(.3deg); } }
+.ic-groove { animation-name: icGroove; animation-duration: .75s !important; }
+@keyframes icGroove { 50% { transform: rotate(1.4deg) translateY(-2px); } }
+/* 뛰는 학생 3명은 몇 걸음 앞으로 나아가요 */
+.ir-kid.dash { animation: irDash 6s ease-out both; }
+.ir-kid.dash-l { animation: irDashL 6s ease-out both; }
+@keyframes irDash { from { margin-left: -40px; } to { margin-left: 30px; } }
+@keyframes irDashL { from { margin-left: 35px; } to { margin-left: -30px; } }
 /* 제목: 수채 붓글씨, 두 줄 (글꼴 assets/fonts/intro_title.woff2 = 동해독도체) — 붓으로 쓰듯 왼쪽부터 드러나요 */
 @font-face { font-family: "IntroTitle"; src: url(assets/fonts/intro_title.woff2) format("woff2"); font-display: block; }
 /* 제목 자리의 구름 두 개: 제목이 나오기 전에 양옆으로 밀려나요 */
