@@ -631,7 +631,7 @@ async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null
 async function scene7(el, run) {
   el.style.background = "#eef3ee";
   await playVideo(el, run, A + "video/s7.mp4",
-    `<div class="speech tail-right" style="left:40px;top:28px;max-width:600px">
+    `<div class="speech tail-right" style="left:40px;top:68px;max-width:600px">
        <span class="who">학과장님</span>옆 연구실 교수는 AI 잘 써서 벌써 이번 주 일을 끝냈는데, 자네는 뭔가!
      </div>`, 900, 3.2);   // 0.9초에 나타나고, 영상 3.2초에 사라져요 (원래 4.2초에서 1초 앞당김)
   if (!isCurrent(run)) return;
@@ -658,7 +658,7 @@ async function scene9(el, run) {
   fader.style.transition = "none"; fader.style.opacity = 1;
   el.appendChild(html(`<img class="full" src="${A}bg/watercolor.jpg" alt="">`));
   await playVideo(el, run, A + "video/s9.mp4",
-    `<div class="speech tail-right" style="left:40px;top:28px;max-width:560px">
+    `<div class="speech tail-right" style="left:40px;top:68px;max-width:560px">
        <span class="who">교수</span>AI 못 써도 돼! 밤새서 하면 그 정도는 나도 할 수 있어! 그거 별거 아니야!
      </div>`, 700, -1);   // 0.7초에 나타나고, 영상이 끝나기 1초 전에 사라져요
   if (!isCurrent(run)) return;
