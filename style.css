@@ -565,3 +565,36 @@ html, body { overscroll-behavior: none; }
 .intro-start.on { opacity: 1; transform: translate(-50%, 0); animation: introPulse 2.2s ease-in-out .8s infinite; }
 .intro-start:hover { background: #fff; }
 @keyframes introPulse { 50% { box-shadow: 3px 4px 0 rgba(0,0,0,.18), 0 0 0 10px rgba(143,184,203,.25); } }
+
+/* ===== 진행 단계 표시줄 (왼쪽 위) ===== */
+#progress {
+  position: absolute; left: 16px; top: 14px; z-index: 55;
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(25,25,25,.55); color: #fff; font-size: 14px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .6s;
+}
+#progress.show { opacity: 1; }
+.pg-step { display: flex; align-items: center; gap: 5px; }
+.pg-step b { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); box-sizing: border-box; transition: background .4s, border-color .4s; }
+.pg-step.past b { background: rgba(255,255,255,.75); border-color: rgba(255,255,255,.75); }
+.pg-step.now b { background: #f3c64e; border-color: #f3c64e; box-shadow: 0 0 6px #f3c64e; }
+.pg-step em { font-style: normal; white-space: nowrap; }
+.pg-step.past em { opacity: .6; }
+.pg-step em:empty { display: none; }
+.pg-line { width: 26px; height: 2px; background: rgba(255,255,255,.25); border-radius: 1px; overflow: hidden; }
+.pg-line i { display: block; height: 100%; width: 0; background: rgba(255,255,255,.8); transition: width .8s ease; }
+
+/* ===== 면담 진행 표시 (Scene2 오른쪽 위) ===== */
+#s2-meter {
+  position: absolute; right: 18px; top: 14px; z-index: 30; pointer-events: none;
+  padding: 9px 16px 10px; border-radius: 14px; text-align: right;
+  background: rgba(25,25,25,.7); color: #fff;
+}
+#s2-meter .mt-row { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+#s2-meter .mt-dots { display: inline-flex; gap: 4px; }
+#s2-meter .mt-dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); box-sizing: border-box; }
+#s2-meter .mt-dots i.on { background: #f3c64e; border-color: #f3c64e; }
+#s2-meter .mt-dots i.pop { animation: mt-pop .6s ease-out; }
+@keyframes mt-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+#s2-meter .mt-msg { margin-top: 3px; font-size: 13px; opacity: .8; }

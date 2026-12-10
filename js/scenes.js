@@ -271,8 +271,27 @@ function askModal(title, text, buttons) {
   });
 }
 
+// 면담 진행 표시 (Scene2 오른쪽 위): 채운 면담 조건 수만 보여줘요 (어떤 조건인지는 비밀)
+function updateInterviewMeter(animate) {
+  let m = document.getElementById("s2-meter");
+  if (!m) {
+    m = html(`<div id="s2-meter"><div class="mt-row">면담 진행 <span class="mt-dots"></span> <span class="mt-num"></span></div><div class="mt-msg"></div></div>`);
+    document.getElementById("scene2").appendChild(m);
+  }
+  const total = CONDITIONS.length, done = total - missingConditions().length;
+  const before = m.querySelectorAll(".mt-dots i.on").length;
+  m.querySelector(".mt-dots").innerHTML = CONDITIONS.map((_, i) =>
+    `<i class="${i < done ? "on" : ""}${animate && i >= before && i < done ? " pop" : ""}"></i>`).join("");
+  m.querySelector(".mt-num").textContent = `${done} / ${total}`;
+  m.querySelector(".mt-msg").textContent = done >= total
+    ? "면담 조건을 모두 채웠어요!"
+    : `아직 만나지 못한 유형의 학생이 ${total - done}가지 남았어요`;
+  if (animate && done > before) SFX.play("count-tick");
+}
+
 async function scene2(el, run) {
   if (!S2.built) buildCards();
+  updateInterviewMeter(false);
   S2.scrollEl.scrollTop = S2.savedScroll;
   if (state.justFinished === null) return;
 
@@ -290,6 +309,7 @@ async function scene2(el, run) {
   S2.busy = false;
   if (!isCurrent(run)) return;
 
+  updateInterviewMeter(true);
   if (conditionsMet()) {
     const allDone = state.interviewed.length >= 20;
     const answer = await askModal("면담을 종료할까?",
@@ -337,7 +357,8 @@ async function scene3(el, run) {
   // 학생: 왼쪽에서 걸어 들어와 교수 앞에서 측면으로 멈춰요
   const H = 560;
   const w = (WALK[key].frameW * H) / WALK[key].frameH;
-  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4 });
+  // glide 2: 다리 움직이는 속도는 그대로 두고, 한 걸음에 2배 멀리 미끄러지듯 → 걸어 들어오고 나가는 시간이 절반
+  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4, glide: 1.75 });
   await curtainOpen();
   await walker.walkTo(Math.min(700 - w / 2, 935 - w * 0.85));
   await wait(400);
@@ -560,7 +581,7 @@ async function scene5(el, run) {
 async function hallwayWalk(el, run, fromX, toX, next) {
   await preload([A + "bg/hallway.jpg", ...Walker.sources("prof")]);
   el.appendChild(html(`<img class="full" src="${A}bg/hallway.jpg" alt="">`));
-  const prof = new Walker(el, "prof", { height: 600, footY: 800, x: fromX, ms: 100 });
+  const prof = new Walker(el, "prof", { height: 600, footY: 800, x: fromX, ms: 100, glide: 1.75 });   // 다리 속도 그대로, 1.75배 미끄러지듯
   // "넘어가기" 버튼: 누르면 걷기를 멈추고 바로 다음 장면으로
   const skip = html(`<button class="skip-btn clickable" type="button">넘어가기 ▶▶</button>`);
   el.appendChild(skip);
@@ -610,7 +631,7 @@ async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null
 async function scene7(el, run) {
   el.style.background = "#eef3ee";
   await playVideo(el, run, A + "video/s7.mp4",
-    `<div class="speech tail-right" style="left:40px;top:28px;max-width:600px">
+    `<div class="speech tail-right" style="left:40px;top:68px;max-width:600px">
        <span class="who">학과장님</span>옆 연구실 교수는 AI 잘 써서 벌써 이번 주 일을 끝냈는데, 자네는 뭔가!
      </div>`, 900, 3.2);   // 0.9초에 나타나고, 영상 3.2초에 사라져요 (원래 4.2초에서 1초 앞당김)
   if (!isCurrent(run)) return;
@@ -637,7 +658,7 @@ async function scene9(el, run) {
   fader.style.transition = "none"; fader.style.opacity = 1;
   el.appendChild(html(`<img class="full" src="${A}bg/watercolor.jpg" alt="">`));
   await playVideo(el, run, A + "video/s9.mp4",
-    `<div class="speech tail-right" style="left:40px;top:28px;max-width:560px">
+    `<div class="speech tail-right" style="left:40px;top:68px;max-width:560px">
        <span class="who">교수</span>AI 못 써도 돼! 밤새서 하면 그 정도는 나도 할 수 있어! 그거 별거 아니야!
      </div>`, 700, -1);   // 0.7초에 나타나고, 영상이 끝나기 1초 전에 사라져요
   if (!isCurrent(run)) return;
@@ -933,9 +954,10 @@ async function scene10(el, run) {
   };
 
   // ③ 옆 연구실 교수: 복도 앞으로 걸어와 → 왼쪽 문으로 (멀어지며 작아짐) → 문 열고 들어가 자리에 앉음
-  // 걷는 속도 2배(ms 65 = 원래 130의 절반), 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
+  // 다리 속도는 그대로(ms 65), 한 걸음에 1.75배 미끄러지듯 이동(glide) → 걷는 시간이 짧아져요
+  // 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
   const H_RIVAL = H_NEAR * 1.3;
-  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8 });
+  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8, glide: 1.75 });
   rival.place(1620, 800, H_RIVAL);
   await rival.walkPath(300, 800, H_RIVAL);
   if (!isCurrent(run)) return;

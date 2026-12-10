@@ -523,8 +523,24 @@ async function endingScene11(el, run) {
   };
   const pending = [];   // 진행 중인 짧은 연출(사진 놓기 등)을 끝으로 보내는 함수들
   async function next() {
-    const busy = Math.max(crowd.busy ? crowd.end - performance.now() : 0, crowd24.busy ? crowd24.end - performance.now() : 0);
-    await waitClick(Math.max(700, busy + 400));
+    // 학생들이 걸어가며 그래프가 바뀌는 중에 클릭하면: 움직임만 끝내고 결과(마지막 모습)를 보여줘요.
+    // 다음 장면으로는 한 번 더 클릭해야 넘어가요.
+    const moving = () => crowd.busy || crowd24.busy;
+    if (moving()) {
+      const clicked = waitClick(1e9).then(() => "click");        // 움직이는 동안은 "클릭해서 계속" 안내를 띄우지 않아요
+      const stopped = new Promise((r) => {
+        const chk = () => (!moving() || !isCurrent(run) ? r("done") : setTimeout(chk, 100));
+        chk();
+      });
+      if ((await Promise.race([clicked, stopped])) === "click") {
+        crowd.finish(); crowd24.finish();
+        SFX.play("skip-click", { volume: 0.5 });
+      } else {
+        releaseClick();                                          // 기다리던 클릭은 정리 (아무 일도 안 일어나요)
+      }
+      if (!isCurrent(run)) { cleanup(); throw new Error("scene changed"); }
+    }
+    await waitClick(700);
     lastNav = performance.now();
     crowd.finish(); crowd24.finish();
     pending.splice(0).forEach((fn) => fn());
