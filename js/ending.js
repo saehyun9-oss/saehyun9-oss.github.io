@@ -548,6 +548,7 @@ function startCycle(scr, run) {
   const { CX, CY, R } = CYC, X0 = CX - R;
   const H = 36, NFR = 8, N0 = 40, N1 = 110, GAP = 170;
   const N2 = 220, POUR_MS = 4500, POUR_G = 1000;   // 원이 밀려난 뒤 위에서 쏟아지는 학생 수·시간·중력
+  const SPD = 2;   // 연출 전체 속도 (2 = 2배 빠르게, 1 = 원래 속도)
   const A0 = -84, A1 = 260;
   const COLS = [EC.SKY, EC.ORANGE, EC.RED, EC.BLUE];
   const rnd = (k) => { const x = Math.sin(k * 127.1 + 31.7) * 43758.5; return x - Math.floor(x); };
@@ -671,7 +672,7 @@ function startCycle(scr, run) {
     const a = el.animate([
       { transform: `translate(${x0}px, ${y0}px) rotate(${p.phi}deg) scale(${0.6 * sc})`, opacity: 0.95 },
       { transform: `translate(${x1}px, ${y1}px) rotate(${p.phi}deg) scale(${1.6 * sc})`, opacity: 0 },
-    ], { duration: tired ? 900 : 700, easing: "ease-out" });
+    ], { duration: (tired ? 900 : 700) / SPD, easing: "ease-out" });
     a.onfinish = () => el.remove();
   }
 
@@ -709,7 +710,7 @@ function startCycle(scr, run) {
 
   // 위에서 쏟아지는 학생들: 원 위쪽 끊긴 틈으로 한 줄기로 떨어져 더미 위에 부딪힌 뒤 옆으로 미끄러져 쌓여요
   const pr = [];
-  let pourOn = false, pourT = null, lastThud = 0;
+  let pourOn = false, pourT = null, lastThud = 0, pourStarted = false;
   function makePour() {
     if (pr.length) return;
     const gapX = CX + R * Math.cos(rad(-92));
@@ -728,13 +729,14 @@ function startCycle(scr, run) {
     }
   }
   function startPour() {
-    makePour(); pourOn = true; pourT = null;
+    if (pourStarted || finished || stopped) return;
+    makePour(); pourOn = true; pourT = null; pourStarted = true;
     SFX.play("intro-whoosh");
-    requestAnimationFrame(frame);
+    go();
   }
   function pourFrame(now) {
     if (pourT === null) pourT = now;
-    const t = now - pourT, Y0 = CY - CY / 0.88 - 60;   // 화면 위쪽 바깥에서 시작
+    const t = (now - pourT) * SPD, Y0 = CY - CY / 0.88 - 60;   // 화면 위쪽 바깥에서 시작
     let all = true;
     for (const r of pr) {
       if (r.state === "down") continue;
@@ -783,7 +785,10 @@ function startCycle(scr, run) {
   let t0 = null, prev = 0, ended = false, stopped = false, finished = false, lastLit = -2, resolveDone;
   const done = new Promise((res) => (resolveDone = res));
   const tm = [];
-  const later = (fn, ms) => tm.push(setTimeout(() => { if (!stopped) fn(); }, ms));
+  const later = (fn, ms) => tm.push(setTimeout(() => { if (!stopped) fn(); }, ms / SPD));
+  // 화면 그리기 예약은 한 번에 하나만 (두 번 겹치면 두 배로 빨라져요)
+  let raf = 0;
+  const go = () => { if (!raf) raf = requestAnimationFrame((now) => { raf = 0; frame(now); }); };
   later(() => SFX.play("line-draw"), 200);
   later(() => labs.forEach((l, i) => later(() => { l.classList.add("on"); SFX.play("text-in", { volume: 0.6 }); }, i * 350)), 900);
   later(() => flow.classList.add("on"), 2200);
@@ -810,12 +815,12 @@ function startCycle(scr, run) {
     if (!isCurrent(run)) { stop(); return; }
     if (pourOn) {
       if (pourFrame(now)) { pourOn = false; later(showText, 600); return; }
-      requestAnimationFrame(frame); return;
+      go(); return;
     }
     if (ended) return;
     if (t0 === null) { t0 = now; prev = now; }
-    const dt = Math.min(50, now - prev) / 1000; prev = now;
-    const t = now - t0;
+    const dt = (Math.min(50, now - prev) / 1000) * SPD; prev = now;
+    const t = (now - t0) * SPD;
     const u0 = Math.max(0, Math.min(1, (t - 200) / 2000)), e0 = 1 - (1 - u0) ** 3;
     if (t > 200) { ring.style.opacity = 1; ringTo(A0 + Math.max(4, (A1 - A0) * e0)); }
     for (const r of rs) {
@@ -855,15 +860,14 @@ function startCycle(scr, run) {
     const cur = t > 2200 && anyRun ? Math.floor((t - 2200) / 900) % 4 : -1;
     if (cur !== lastLit) { lastLit = cur; labs.forEach((l, k) => l.classList.toggle("lit", k === cur)); }
     if (!ended && injected && rs.length === N0 + N1 && rs.every((r) => r.state === "down")) { ended = true; showEnd(false); }
-    if (!ended) requestAnimationFrame(frame);
+    if (!ended) go();
   }
-  requestAnimationFrame(frame);
+  go();
 
   // 클릭하면: 남은 학생들을 모두 바로 더미에 눕히고 마지막 모습(원이 밀려나고 설명 글)으로
-  function finish() {
-    if (finished || stopped) return;
-    finished = true; ended = true;
-    tm.forEach(clearTimeout);
+  function settleRunners() {
+    ended = true;
+    tm.forEach(clearTimeout); tm.length = 0;
     ring.style.opacity = 1; ringTo(A1); flow.classList.add("on");
     labs.forEach((l) => { l.classList.add("on"); l.classList.remove("lit"); });
     puffL.innerHTML = "";
@@ -876,6 +880,21 @@ function startCycle(scr, run) {
       const g = pickSlot(r.i, r.fw, r.fh);
       pileL.appendChild(r.el); r.state = "down"; place(r, g.x, g.y, g.a, g.flip);
     }
+  }
+  // 첫 번째 클릭: 처음 150명은 모두 쌓이고, 원은 이미 옆으로 밀려난 채로 위에서 쏟아지기 시작
+  // (이미 쏟아지는 중이면 false → 그때는 finish로 바로 마지막 모습)
+  function toPour() {
+    if (finished || stopped || pourStarted) return false;
+    settleRunners();
+    grp.style.transition = "none"; grp.classList.add("shift"); void grp.offsetWidth; grp.style.transition = "";
+    startPour();
+    return true;
+  }
+  // 두 번째 클릭: 쏟아지던 학생까지 모두 쌓인 마지막 모습(원이 밀려나고 설명 글)
+  function finish() {
+    if (finished || stopped) return;
+    finished = true;
+    settleRunners();
     makePour();
     for (const r of pr) {
       if (r.state === "down") continue;
@@ -887,7 +906,7 @@ function startCycle(scr, run) {
     showEnd(true);
   }
   function stop() { stopped = true; tm.forEach(clearTimeout); resolveDone(); }
-  return { finish, stop, done };
+  return { toPour, finish, stop, done };
 }
 
 /* ---------- 3-6. Scene11 ---------- */
@@ -956,7 +975,7 @@ async function endingScene11(el, run) {
     // 학생들이 걸어가며 그래프가 바뀌는 중에 클릭하면: 움직임만 끝내고 결과(마지막 모습)를 보여줘요.
     // 다음 장면으로는 한 번 더 클릭해야 넘어가요.
     const moving = () => crowd.busy || crowd24.busy || performance.now() < drawUntil;   // 막대·원형 그래프가 그려지는 중도 포함
-    if (moving()) {
+    while (moving()) {   // 건너뛴 뒤에도 아직 움직이면(닫힌 순환의 쏟아지기) 한 번 더 클릭을 기다려요
       const clicked = waitClick(1e9).then(() => "click");        // 움직이는 동안은 "클릭해서 계속" 안내를 띄우지 않아요
       const stopped = new Promise((r) => {
         const chk = () => (!moving() || !isCurrent(run) ? r("done") : setTimeout(chk, 100));
@@ -1279,8 +1298,11 @@ async function endingScene11(el, run) {
       // 원 안을 달리던 학생들이 지쳐 쓰러져 쌓이고 → 원이 오른쪽으로 밀려나며 왼쪽에 설명 글
       const scr = await showFull(cycleHTML(), "cyc-scr");
       const cyc = startCycle(scr, run);
-      drawUntil = Infinity;                       // 연출 중 클릭하면: 바로 마지막 모습으로
-      pending.push(() => cyc.finish());
+      drawUntil = Infinity;                       // 연출 중 클릭: ① 쏟아지기 시작 지점으로 → ② 마지막 모습으로
+      pending.push(() => {
+        if (cyc.toPour()) { drawUntil = Infinity; pending.push(() => cyc.finish()); }
+        else cyc.finish();
+      });
       cyc.done.then(() => { drawUntil = 0; });
       await next();
       cyc.stop();
