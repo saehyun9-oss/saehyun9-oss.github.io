@@ -172,10 +172,10 @@ QUOTES.D = QUOTES.C;
 
 /* ---------- 3-2b. 그래프 화면의 작은 학생 정보 (이름 옆 꼬리표 · 작은 빨간 성적 그래프) ---------- */
 const TRUTH = {
-  A: ["무료 버전을 씀", "유료로 구독함"],
-  B: ["AI 답을 확인 안 함", "AI 답을 꼼꼼히 확인함"],
-  C: ["AI를 써 보지 않음", "AI를 깊게 활용함"],
-  D: ["AI를 가끔, 얕게 씀", "AI를 깊게 활용함"],
+  A: ["무료 버전", "유료 구독"],
+  B: ["AI 답 미확인", "AI 답 교차검증"],
+  C: ["AI 사용 경험 없음", "AI 자주, 깊게 활용"],
+  D: ["AI 가끔, 얕게 씀", "AI 자주, 깊게 활용"],
 };
 const GRADE_PT = { "A+": 4.3, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, D: 1, F: 0 };
 function miniGraph(s) {
@@ -541,10 +541,11 @@ async function endingScene11(el, run) {
     stage.removeEventListener("wheel", onWheel); stage.removeEventListener("touchstart", onTs); stage.removeEventListener("touchend", onTe);
   };
   const pending = [];   // 진행 중인 짧은 연출(사진 놓기 등)을 끝으로 보내는 함수들
+  let drawUntil = 0;    // 막대·원형 그래프가 다 그려지는 시각
   async function next() {
     // 학생들이 걸어가며 그래프가 바뀌는 중에 클릭하면: 움직임만 끝내고 결과(마지막 모습)를 보여줘요.
     // 다음 장면으로는 한 번 더 클릭해야 넘어가요.
-    const moving = () => crowd.busy || crowd24.busy;
+    const moving = () => crowd.busy || crowd24.busy || performance.now() < drawUntil;   // 막대·원형 그래프가 그려지는 중도 포함
     if (moving()) {
       const clicked = waitClick(1e9).then(() => "click");        // 움직이는 동안은 "클릭해서 계속" 안내를 띄우지 않아요
       const stopped = new Promise((r) => {
@@ -553,6 +554,7 @@ async function endingScene11(el, run) {
       });
       if ((await Promise.race([clicked, stopped])) === "click") {
         crowd.finish(); crowd24.finish();
+        drawUntil = 0; pending.splice(0).forEach((fn) => fn());   // 막대·원형 그래프도 바로 완성
         SFX.play("skip-click", { volume: 0.5 });
       } else {
         releaseClick();                                          // 기다리던 클릭은 정리 (아무 일도 안 일어나요)
@@ -618,10 +620,14 @@ async function endingScene11(el, run) {
     if (x) {
       const box = html(`<div class="e-x">${x}</div>`);
       extra.appendChild(box);
+      const nb = box.querySelectorAll(".e-bar").length, na = box.querySelectorAll(".arc").length;
+      if (nb) drawUntil = performance.now() + 250 + (nb - 1) * 250 + 900 + 50;
+      if (na) drawUntil = performance.now() + 250 + 1300 + 50;
       requestAnimationFrame(() => {
         box.classList.add("on");
-        box.querySelectorAll(".e-bar").forEach((b, i) => setTimeout(() => { b.classList.add("grow"); SFX.play("bar-grow"); }, 250 + i * 250));
-        box.querySelectorAll(".arc").forEach((a) => setTimeout(() => { a.style.strokeDashoffset = a.dataset.to; SFX.play("bar-grow"); }, 250));
+        const bars = box.querySelectorAll(".e-bar"), arcs = box.querySelectorAll(".arc");
+        bars.forEach((b, i) => setTimeout(() => { if (b.classList.contains("now")) return; b.classList.add("grow"); SFX.play("bar-grow"); }, 250 + i * 250));
+        arcs.forEach((a) => setTimeout(() => { if (a.style.transition === "none") return; a.style.strokeDashoffset = a.dataset.to; SFX.play("bar-grow"); }, 250));
         pending.push(() => {
           box.querySelectorAll(".e-bar").forEach((b) => b.classList.add("grow", "now"));
           box.querySelectorAll(".arc").forEach((a) => { a.style.transition = "none"; a.style.strokeDashoffset = a.dataset.to; });
@@ -786,8 +792,10 @@ async function endingScene11(el, run) {
         segs.forEach((g, k) => { g.style.width = pct(v[k]); g.querySelector("i").textContent = Math.round(v[k] * 2) / 2 + "시간"; });
         [[0, v[0] + v[1]], [v[0] + v[1], v[2]], [v[0] + v[1] + v[2], v[3]]].forEach(([a, w], k) => { grp[k].style.left = pct(a); grp[k].style.width = pct(w); });
       };
-      let skip = false;                                   // 연출 중에 클릭하면 바로 마지막 모습으로
-      const skipper = () => (skip = true);
+      let skip = false, wake = null;                      // 연출 중에 클릭하면 (쉬는 중이어도) 바로 마지막 모습으로
+      const skipper = () => { skip = true; if (wake) wake(); };
+      const pause = (ms) => (skip ? Promise.resolve() : new Promise((r) => { const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; }));
+      const F = 1.5;                                      // 움직임 빠르기 (1.5배)
       stage.addEventListener("click", skipper);
       const tween = (to, ms) => new Promise((done) => {
         const from = cur, t0 = performance.now();
@@ -800,15 +808,15 @@ async function endingScene11(el, run) {
       });
       set(D.normal);
       box.classList.add("on"); SFX.play("text-in");                       // 회색 24시간 막대
-      if (!skip) await wait(800);
+      await pause(800 / F);
       box.classList.remove("blank");                                       // 세 가지 시간으로 색이 나뉨
       scr.querySelector(".e-mid").classList.add("on"); SFX.play("text-in");
-      if (!skip) await wait(2400);
-      for (const v of D.wander) { if (skip) break; await tween(v, 750); }  // 분리선이 이리저리
-      if (!skip) await wait(300);
-      await tween(D.poor, 1400);                                           // 의무가 확 늘고, 수면·재량이 확 줄어듦
+      await pause(2400 / F);
+      for (const v of D.wander) { if (skip) break; await tween(v, 750 / F); }  // 분리선이 이리저리
+      await pause(300 / F);
+      await tween(D.poor, 1400 / F);                                           // 의무가 확 늘고, 수면·재량이 확 줄어듦
       box.classList.add("poor"); SFX.play("bar-grow");
-      if (!skip) await wait(1000);
+      await pause(1000 / F);
       stage.removeEventListener("click", skipper);
       scr.querySelector(".m2").classList.add("on"); SFX.play("text-in");  // 시간빈곤 정의
       await next();

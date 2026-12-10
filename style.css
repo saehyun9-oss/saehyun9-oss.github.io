@@ -176,6 +176,15 @@ body, button, input { font-family: "Pretendard", sans-serif; }
 @keyframes knock { 0%,60%,100% { transform: none; } 70% { transform: rotate(-1.2deg); } 80% { transform: rotate(1.2deg); } 90% { transform: rotate(-.6deg); } }
 @keyframes glow { 50% { opacity: .45; } }
 .back-paper { width: 1200px; height: 560px; filter: sepia(.25) brightness(.93); }
+/* 면담 끝난 카드에 마우스를 올리면: 카드가 다시 앞으로 돌아와 종이색 흑백 사진·성적 그래프를 보여 줘요 */
+:root { --paper-mono: grayscale(1) sepia(.38) brightness(.97) contrast(.9); }
+.card-slot.done:hover .card-flip { transform: none; transition-duration: .55s; }
+.card-slot.done .face.front .card-inner { filter: var(--paper-mono); }
+.front-done {
+  left: 640px !important; top: 170px !important; width: 400px; padding: 22px 0; text-align: center;
+  font-size: 70px; font-weight: 800; letter-spacing: .08em; color: var(--red);
+  border: 8px double var(--red); border-radius: 22px 30px 18px 26px; transform: rotate(-7deg); opacity: 0; }
+.card-slot.done .front-done { opacity: .35; }
 .back-stamp {
   left: 600px !important; top: 150px !important; width: 420px; padding: 26px 0; text-align: center;
   font-size: 78px; font-weight: 800; letter-spacing: .08em; color: var(--red);

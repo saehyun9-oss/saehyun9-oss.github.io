@@ -150,6 +150,7 @@ function buildCards() {
             </svg>
             ${stamps}
             <div class="card-name">${s.name_ko} · ${s.name_en}</div>
+            <div class="front-done">면담 완료</div>
           </div></div>
           <div class="face back"><div class="card-inner">
             <img class="back-paper" src="${A}cards/template.webp" alt="">
