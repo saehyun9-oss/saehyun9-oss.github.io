@@ -6,17 +6,20 @@
 /* ===== 면담 직후 평가 고르기 (Scene3) =====
    Scene4 생각 말풍선과 같은 디자인. 학생 뒤통수를 가리지 않게 폭 420px */
 .judge {
-  position: absolute; left: 36px; top: 70px; width: 420px; z-index: 25;
-  padding: 20px 26px 22px;
-  background: rgba(255,255,255,.88); backdrop-filter: blur(3px);
-  border: 2.5px solid rgba(43,41,37,.85);
-  border-radius: 28px 34px 30px 26px / 26px 30px 34px 28px;
-  border-bottom-right-radius: 6px;
-  box-shadow: 2px 3px 0 rgba(43,41,37,.18);
+  position: absolute; left: 40px; top: 70px; width: 440px; z-index: 25;
+  padding: 30px 40px 34px;
+  isolation: isolate;                       /* 구름 그림(svg)이 글자 뒤에 깔리도록 */
   color: var(--ink);
   opacity: 0; transform: translateY(24px) scale(.96);
   transition: opacity .45s cubic-bezier(.2,.7,.3,1), transform .45s cubic-bezier(.2,.7,.3,1);
 }
+/* 생각 풍선: 면담 말풍선과 같은 선·그림자·흰색으로 그린 구름 + 교수 쪽 작은 동그라미 세 개 */
+.judge > svg.cloud { position: absolute; left: 0; top: 0; z-index: -1; overflow: visible; pointer-events: none;
+  filter: drop-shadow(2px 3px 0 rgba(43,41,37,.18)); }
+.judge > svg.cloud * { fill: rgba(255,255,255,.88); stroke: rgba(43,41,37,.85); stroke-width: 2.5; stroke-linejoin: round; }
+/* 평가를 고른 뒤 생각 풍선 바로 아래에 뜨는 교수의 말 */
+.judge-say { position: absolute; left: 40px; width: 470px; z-index: 25; display: flex; flex-direction: column; }
+.judge-say .bubble { word-break: keep-all; }
 .judge.on { opacity: 1; transform: none; }
 .judge .who { display: block; font-size: 16px; font-weight: 700; color: #6b665c; margin-bottom: 2px; }
 .judge b { display: block; font-size: 30px; font-weight: 700; margin-bottom: 8px; }

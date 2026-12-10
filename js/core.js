@@ -165,8 +165,10 @@ function updateProgress(n) {
      (복도 안쪽으로 갈수록 작아지는 원근 표현용. place()는 걷지 않고 바로 그 자리에 놓기)
    - 원본과 반대 방향으로 걸으면 자동으로 좌우반전 */
 class Walker {
-  constructor(parent, key, { height, footY, x, ms, z = 5, glide = 1 }) {
+  constructor(parent, key, { height, footY, x, ms, z = 5, glide = 1, sound = null, soundVol = 0.5 }) {
     this.cfg = WALK[key];
+    this.sound = sound;                     // 걸을 때 발소리 이름 (js/sfx.js의 SOUNDS), 없으면 조용히
+    this.soundVol = soundVol;
     this.height = height;
     this.width = (this.cfg.frameW * height) / this.cfg.frameH;
     this.glide = glide;                     // 다리 속도는 그대로, 한 걸음에 몇 배 더 미끄러져 가는지 (1 = 실제 걸음)
@@ -188,6 +190,10 @@ class Walker {
     this.facing = this.cfg.dir;
   }
   static sources(key) { return [WALK[key].sheet]; }
+  // 발이 땅에 닿는 프레임(한 바퀴에 두 번)마다 발소리. 여럿이 걸어도 너무 겹치지 않게 gap
+  stepSound(f) {
+    if (this.sound && f % Math.max(1, Math.floor(this.cfg.frames / 2)) === 0) SFX.play(this.sound, { volume: this.soundVol, gap: 110 });
+  }
   frame(i) { this.f = i; this.el.style.backgroundPosition = `${-i * this.width}px 0`; }
   get cx() { return this.x + this.width / 2; }      // 발 가운데 x
   // 발 가운데 x(cx)·발끝 y(footY)·키(height)를 한꺼번에 정해요
@@ -222,6 +228,7 @@ class Walker {
         }
         f = (f + 1) % this.cfg.frames;
         this.f = f;
+        this.stepSound(f);
         this.place(x0 + (cx - x0) * u, y0 + (footY - y0) * u, h0 + (height - h0) * u);
         setTimeout(tick, this.ms);
       };
@@ -242,6 +249,7 @@ class Walker {
         if (!this.el.isConnected) return resolve();
         f = (f + 1) % this.cfg.frames;                 // 1 → N → 1 → …
         this.frame(f);
+        this.stepSound(f);
         this.x += this.step * sign;
         if ((sign > 0 && this.x >= targetX) || (sign < 0 && this.x <= targetX)) {
           this.x = targetX;

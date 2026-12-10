@@ -24,15 +24,59 @@ function shuffle(arr) {
   return a;
 }
 
+// 생각 풍선 구름 모양: 둥근 네모 둘레를 따라 크기가 조금씩 다른 혹을 이어 그려요
+function cloudPath(w, h) {
+  const m = 16, W = w - 2 * m, H = h - 2 * m, r = Math.min(46, W / 2, H / 2);
+  const segs = [
+    [W - 2 * r, (t) => [m + r + t, m]],
+    [Math.PI * r / 2, (t) => { const a = -Math.PI / 2 + t / r; return [m + W - r + r * Math.cos(a), m + r + r * Math.sin(a)]; }],
+    [H - 2 * r, (t) => [m + W, m + r + t]],
+    [Math.PI * r / 2, (t) => { const a = t / r; return [m + W - r + r * Math.cos(a), m + H - r + r * Math.sin(a)]; }],
+    [W - 2 * r, (t) => [m + W - r - t, m + H]],
+    [Math.PI * r / 2, (t) => { const a = Math.PI / 2 + t / r; return [m + r + r * Math.cos(a), m + H - r + r * Math.sin(a)]; }],
+    [H - 2 * r, (t) => [m, m + H - r - t]],
+    [Math.PI * r / 2, (t) => { const a = Math.PI + t / r; return [m + r + r * Math.cos(a), m + r + r * Math.sin(a)]; }],
+  ];
+  const P = segs.reduce((sum, [l]) => sum + l, 0);
+  const at = (d) => { for (const [l, f] of segs) { if (d <= l) return f(d); d -= l; } return [m + r, m]; };
+  const n = Math.max(8, Math.round(P / 82)), wts = [], pts = [];
+  for (let i = 0; i < n; i++) wts.push(0.8 + ((i * 7) % 5) * 0.1);
+  const tot = wts.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  for (let i = 0; i < n; i++) { pts.push(at((acc / tot) * P)); acc += wts[i]; }
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n], rr = Math.hypot(x1 - x0, y1 - y0) * 0.6;
+    d += ` A ${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  }
+  return d + " Z";
+}
+function drawCloud(box) {
+  const w = box.offsetWidth, h = box.offsetHeight;
+  if (!w || !h) return;
+  let svg = box.querySelector("svg.cloud");
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("cloud"); box.prepend(svg); }
+  svg.setAttribute("width", w); svg.setAttribute("height", h);
+  svg.innerHTML = `<path d="${cloudPath(w, h)}"/>
+    <ellipse cx="${w + 14}" cy="${h * 0.62}" rx="13" ry="11"/>
+    <ellipse cx="${w + 40}" cy="${h * 0.56}" rx="8.5" ry="7.5"/>
+    <ellipse cx="${w + 59}" cy="${h * 0.51}" rx="5.5" ry="5"/>`;
+}
+
+// 고른 뒤에도 생각 풍선은 화면에 남겨 두고 돌려줘요 → Scene3이 그 아래에 "가보세요" 말풍선을 띄운 뒤 함께 치워요
 async function askJudgment(el, num, run) {
   const options = shuffle(JUDGMENTS[num] || []);
-  if (!options.length) return;
+  if (!options.length) return null;
   const box = html(`<div class="judge">
       <span class="who">교수의 생각</span><b>이 학생은…</b>
       <div class="judge-opts"></div>
     </div>`);
   const list = $(".judge-opts", box);
   el.appendChild(box);
+  drawCloud(box);
+  const ro = new ResizeObserver(() => drawCloud(box));   // 선택지가 늘거나 줄면 구름도 다시 그려요
+  ro.observe(box);
+  box._ro = ro;
   await wait(30);
   box.classList.add("on");
   SFX.play("judge-open");
@@ -60,10 +104,7 @@ async function askJudgment(el, num, run) {
   SFX.play("judge-pick");
   buttons.forEach(([b]) => { b.onclick = null; b.disabled = true; if (b !== btn) b.classList.add("gone"); });
   btn.classList.add("picked");
-  await wait(1400);
-  box.classList.remove("on");
-  await wait(450);
-  box.remove();
+  return box;
 }
 
 /* ---------- 2. 엔딩 비교 쌍 고르기 (계획서 1-4, 1-5, 8장) ---------- */

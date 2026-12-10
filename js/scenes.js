@@ -112,12 +112,22 @@ async function scene0(el, run) {
   fader.style.transition = "none"; fader.style.opacity = 1;
   await wait(30);
   fadeFromBlack(900);
+  // 교실 웅성웅성: 교실이 보이는 동안 서서히 커졌다가, 줌으로 멀어지면 작아져 사라져요
+  const chat = SFX.muted || !SOUNDS["classroom-chatter"] ? null : new Audio(SOUNDS["classroom-chatter"]);
+  const CHAT_VOL = SFX.volume * 0.7;
+  if (chat) { chat.volume = 0; chat.play().catch(() => {}); }
+  const chatOff = () => { if (chat) { chat.pause(); chat.src = ""; } };
   await new Promise((done) => {
     const t0 = performance.now();
     let w1 = false, w2 = false, roomOff = false;
     const f = (now) => {
-      if (!isCurrent(run)) return done();
+      if (!isCurrent(run)) { chatOff(); return done(); }
       const t = (now - t0) / 1000;
+      if (chat && !chat.paused) {
+        const inV = clamp01(t / 0.9), outV = 1 - clamp01((t - I.HOLD) / (I.ZOOM * 0.7));
+        chat.volume = Math.min(1, CHAT_VOL * inV * outV * outV);
+        if (outV <= 0) chatOff();
+      }
       if (!w1 && t > I.HOLD) { w1 = true; SFX.play("intro-whoosh", { volume: 0.6 }); }                    // 줌 트랜지션
       if (!w2 && t > I.HOLD + I.ZOOM + I.PAUSE) { w2 = true; SFX.play("intro-whoosh", { volume: 0.45 }); }  // 하늘로
       if (t < I.HOLD + I.ZOOM) transition(clamp01((t - I.HOLD) / I.ZOOM));
@@ -401,7 +411,7 @@ async function scene3(el, run) {
   const H = 560;
   const w = (WALK[key].frameW * H) / WALK[key].frameH;
   // glide 2: 다리 움직이는 속도는 그대로 두고, 한 걸음에 2배 멀리 미끄러지듯 → 걸어 들어오고 나가는 시간이 절반
-  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4, glide: 1.75 });
+  const walker = new Walker(el, key, { height: H, footY: 795, x: -w - 10, z: 4, glide: 1.75, sound: "step-kid", soundVol: 0.5 });
   await curtainOpen();
   await walker.walkTo(Math.min(700 - w / 2, 935 - w * 0.85));
   await wait(400);
@@ -418,16 +428,19 @@ async function scene3(el, run) {
 
   // 끝: 말풍선 사라지고, 교수가 이 학생을 평가해요 (js/ending.js)
   await hide(log, 500);
-  await askJudgment(el, s.number, run);
+  const thought = await askJudgment(el, s.number, run);
   if (!isCurrent(run)) return;
-  // 교수의 면담 종료 대사 (data/interview.js의 FAREWELL_LINES) → 클릭하면 말풍선이 사라져요
-  const bye = html(`<div class="bubble-log"></div>`);
+  // 교수의 면담 종료 대사 (data/interview.js의 FAREWELL_LINES): 생각 풍선 바로 아래에 떠요 → 클릭하면 둘 다 사라져요
+  await wait(500);
+  const bye = html(`<div class="judge-say"></div>`);
+  bye.style.top = (thought ? thought.offsetTop + thought.offsetHeight + 44 : 70) + "px";
   el.appendChild(bye);
   addBubble(bye, { side: "prof", name: "교수", text: FAREWELL_LINES[s.number] || "네, 가보세요." });
   await waitClick();
   if (!isCurrent(run)) return;
-  await hide(bye, 400);
+  await Promise.all([hide(bye, 400), thought ? hide(thought, 400) : null]);
   bye.remove();
+  if (thought) { thought._ro?.disconnect(); thought.remove(); }
   // 학생은 왼쪽으로 걸어 나가요 (좌우반전)
   await walker.walkTo(-w - 20);
   state.interviewed.push(s.number);
@@ -646,18 +659,23 @@ const scene8 = (el, run) => hallwayWalk(el, run, -290, 1456, 9);
 /* =========================================================
    영상 + 말풍선 (Scene7·9 공통)
    ========================================================= */
-async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null) {
+// sfx: { name, at } → 영상 at초에 그 소리를 내요. popSound: 말풍선이 뜰 때 소리 (null이면 조용히)
+async function playVideo(el, run, src, speechHTML, speechAt = 900, hideAt = null, { sfx = null, popSound = "bubble-pop" } = {}) {
   const v = html(`<video class="full" src="${src}" muted playsinline preload="auto" style="object-fit:cover"></video>`);
   el.appendChild(v);
   await new Promise((r) => { v.oncanplay = r; v.onerror = r; setTimeout(r, 4000); });
   await fadeFromBlack(700);
   const ended = new Promise((r) => { v.onended = r; setTimeout(r, 7000); });
   v.play().catch(() => {});
+  if (sfx) {
+    const fire = () => { if (v.currentTime >= sfx.at) { v.removeEventListener("timeupdate", fire); if (isCurrent(run)) SFX.play(sfx.name); } };
+    v.addEventListener("timeupdate", fire);
+  }
   await wait(speechAt);
   const sp = html(speechHTML);
   sp.style.opacity = 0;
   el.appendChild(sp);
-  SFX.play("bubble-pop");
+  if (popSound) SFX.play(popSound);
   show(sp, 400);
   // hideAt(영상 몇 초)이 정해져 있으면 그때 말풍선이 사라져요 (음수면 "영상 끝에서 몇 초 전")
   if (hideAt !== null) {
@@ -676,7 +694,8 @@ async function scene7(el, run) {
   await playVideo(el, run, A + "video/s7.mp4",
     `<div class="speech tail-right" style="left:40px;top:68px;max-width:600px">
        <span class="who">학과장님</span>옆 연구실 교수는 AI 잘 써서 벌써 이번 주 일을 끝냈는데, 자네는 뭔가!
-     </div>`, 900, 3.2);   // 0.9초에 나타나고, 영상 3.2초에 사라져요 (원래 4.2초에서 1초 앞당김)
+     </div>`, 900, 3.2,   // 0.9초에 나타나고, 영상 3.2초에 사라져요 (원래 4.2초에서 1초 앞당김)
+    { sfx: { name: "boss-anger", at: 0.55 }, popSound: null });   // 학과장이 일어나기 시작할 때(0.55초) 분노 소리, 띠롱은 빼요
   if (!isCurrent(run)) return;
   await fadeToBlack();
   goToScene(8);
@@ -998,7 +1017,7 @@ async function scene10(el, run) {
   // 다리 속도는 그대로(ms 65), 한 걸음에 1.75배 미끄러지듯 이동(glide) → 걷는 시간이 짧아져요
   // 처음 키는 학생들보다 1.3배 크게 → 문까지 걸으며 자연스럽게 작아짐
   const H_RIVAL = H_NEAR * 1.3;
-  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8, glide: 1.75 });
+  const rival = new Walker(el, "rival", { height: H_RIVAL, footY: 800, x: 1460, ms: 65, z: 8, glide: 1.75, sound: "step", soundVol: 0.5 });
   rival.place(1620, 800, H_RIVAL);
   await rival.walkPath(300, 800, H_RIVAL);
   if (!isCurrent(run)) return;
@@ -1053,7 +1072,7 @@ async function scene10(el, run) {
   const GATHER = [[826, 530], [722, 572], [930, 566], [788, 618], [880, 640]];   // 0번이 노크하는 학생
   const INSIDE = [[1400, 466], [1334, 461], [1268, 467], [1205, 460], [1142, 466]];
   let lastAtDoor;
-  const kids = five.map((n) => new Walker(el, "s" + n, { height: H_NEAR, footY: 800, x: -600, z: 8 }));
+  const kids = five.map((n) => new Walker(el, "s" + n, { height: H_NEAR, footY: 800, x: -600, z: 8, sound: "step-kid", soundVol: 0.4 }));
   const gathered = kids.map(async (k, i) => {
     k.place(-140 - i * 40, 800, H_NEAR);
     await until(T4 + i * 420);
@@ -1098,7 +1117,7 @@ async function scene10(el, run) {
     [["R", -400, 800], ["L", 1800, 772], ["R", 4200, 790], ["L", 6400, 800]].forEach(async ([d, dt, y], j) => {
       await until(tLast + dt);
       if (!isCurrent(run)) return;
-      const w = new Walker(el, "s" + passNums[j], { height: hOf(y), footY: y, x: -600, z: 8 });
+      const w = new Walker(el, "s" + passNums[j], { height: hOf(y), footY: y, x: -600, z: 8, sound: "step-kid", soundVol: 0.35 });
       w.place(d === "R" ? -200 : 1660, y, hOf(y));
       await w.walkPath(d === "R" ? 1660 : -200, y);
       w.remove();
