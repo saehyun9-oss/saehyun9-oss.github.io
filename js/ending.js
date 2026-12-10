@@ -170,6 +170,9 @@ const QUOTES = {
 };
 QUOTES.D = QUOTES.C;
 
+/* ---------- 평가 화면 도장 글자 (tag는 data/judgments.js) ---------- */
+const STAMP_LABEL = { T1: "성적=실력", T2: "시간=관리 능력", T3: "AI 사용=능력", T4: "결과=노력", F: "공정한 판단" };
+
 /* ---------- 3-2b. 그래프 화면의 작은 학생 정보 (이름 옆 꼬리표 · 작은 빨간 성적 그래프) ---------- */
 const TRUTH = {
   A: ["무료 버전", "유료 구독"],
@@ -650,13 +653,31 @@ async function endingScene11(el, run) {
     {
       const met = state.interviewed;
       const scr = await showFull(`<div class="yours-wrap"><h1 class="e-h">면담에서 당신은 이렇게 평가했습니다.</h1>
-        <div class="yours">${met.map((n) => `<div class="yc anim">${idPhoto(n, 120)}<q>${state.judgments[n]?.text || ""}</q></div>`).join("")}</div></div>
+        <div class="yours">${met.map((n) => `<div class="yc anim${(state.judgments[n] && state.judgments[n].tag !== "F") ? " mono" : ""}">${idPhoto(n, 120)}<q>${state.judgments[n]?.text || ""}</q></div>`).join("")}</div></div>
         ${met.length > 10 ? `<div class="scroll-hint">아래로 스크롤하면 ${met.length - 10}명 더 ↓</div>` : ""}`, "yours-screen");
       const cells = [...scr.querySelectorAll(".yc")];
       await wait(500);
       await stagger(cells, 160, "photo-place");
       await next();
-      await stagger([...scr.querySelectorAll(".yc q")], 220, "text-in");
+      // 평가가 한 명씩 적힘 → 사진이 흐려지고 → 도장 '쾅'
+      cells.forEach((c) => {
+        const j = state.judgments[+met[cells.indexOf(c)]];
+        if (j) c.querySelector(".idp").insertAdjacentHTML("beforeend", `<span class="jst${j.tag === "F" ? " f" : ""}">${STAMP_LABEL[j.tag]}</span>`);
+      });
+      {
+        let cut = false;
+        pending.push(() => { cut = true; cells.forEach((c) => { c.querySelector("q").classList.add("on"); if (!c.classList.contains("judged")) c.classList.add("judged", "now"); }); });
+        drawUntil = performance.now() + cells.length * 420 + 600;   // 도장 찍는 중 클릭하면 → 모두 바로 찍힌 모습 (한 번 더 클릭해야 넘어가요)
+        (async () => {
+          for (const c of cells) {
+            if (cut || !isCurrent(run)) break;
+            c.querySelector("q").classList.add("on"); c.classList.add("judged");
+            SFX.play("text-in");
+            if (c.querySelector(".jst")) setTimeout(() => { if (!c.classList.contains("now")) SFX.play("stamp", { volume: 0.7, gap: 120 }); }, 350);
+            await wait(420);
+          }
+        })();
+      }
       if (met.length > 10) {
         await next();
         scr.querySelector(".yours-wrap").style.transform = `translateY(-${Math.ceil((met.length - 10) / 5) * 298}px)`;

@@ -89,10 +89,28 @@
 .yc q { display: block; max-width: 230px; margin: 6px auto 0; font-size: 16px; line-height: 1.45; color: #e8dfcd;
   quotes: none; text-wrap: balance; opacity: 0; transition: opacity .5s; }
 .yc q.on { opacity: 1; }
+/* 평가가 적히면: 사진이 흐려지고(편견을 고른 학생은 종이색 흑백), 사진 위에 판단 도장 */
+.yc .idp { position: relative; }
+.yc .idp .ph { transition: filter .6s ease; }
+.yc.judged .idp .ph { filter: contrast(.75) brightness(1.18) blur(2.2px); }
+.yc.judged.mono .idp .ph { filter: grayscale(1) sepia(.38) contrast(.72) brightness(1.18) blur(2.2px); }
+.jst { position: absolute; left: 50%; top: 56px; white-space: nowrap; padding: 6px 13px;
+  font-size: 21px; font-weight: 900; letter-spacing: .03em; color: #ff1e10;
+  border: 6px double #ff1e10; border-radius: 10px 13px 9px 12px; background: rgba(255,255,255,.2);
+  transform: translateX(-50%) rotate(-8deg); opacity: 0; pointer-events: none; }
+.jst.f { color: #1d5bff; border-color: #1d5bff; }
+.yc.judged .jst { animation: jstHit .22s ease-out .35s forwards; }
+.yc.judged.now .jst { animation-delay: 0s; }
+@keyframes jstHit { from { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.5); }
+                    to   { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); } }
 .yours-screen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(47,45,41,0), #2f2d29 75%); transition: opacity .6s; }
 .yours-screen.scrolled::after { opacity: 0; }
-.scroll-hint { position: absolute; z-index: 2; left: 0; width: 1456px; top: 680px; text-align: center;
+/* 아래로 넘긴 뒤: 맨 위로 올라간 윗줄 글이 진행 상황 표시와 겹쳐 보이지 않게 위쪽을 어둡게 */
+.yours-screen::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 120px; pointer-events: none;
+  background: linear-gradient(to top, rgba(47,45,41,0), #2f2d29 55%); opacity: 0; transition: opacity .6s; }
+.yours-screen.scrolled::before { opacity: 1; }
+.scroll-hint { position: absolute; z-index: 2; left: 0; width: 1456px; bottom: 26px; text-align: center;
   font-size: 22px; font-weight: 700; color: #e3a07f; transition: opacity .4s; }
 
 /* ----- 비교 쌍 (등장 → 그래프 → 당신의 생각 → 그런데,) ----- */
