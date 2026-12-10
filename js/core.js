@@ -135,11 +135,12 @@ function goToScene(n) {
      (복도 안쪽으로 갈수록 작아지는 원근 표현용. place()는 걷지 않고 바로 그 자리에 놓기)
    - 원본과 반대 방향으로 걸으면 자동으로 좌우반전 */
 class Walker {
-  constructor(parent, key, { height, footY, x, ms, z = 5 }) {
+  constructor(parent, key, { height, footY, x, ms, z = 5, glide = 1 }) {
     this.cfg = WALK[key];
     this.height = height;
     this.width = (this.cfg.frameW * height) / this.cfg.frameH;
-    this.step = (this.cfg.ppf * height) / this.cfg.frameH;
+    this.glide = glide;                     // 다리 속도는 그대로, 한 걸음에 몇 배 더 미끄러져 가는지 (1 = 실제 걸음)
+    this.step = (this.cfg.ppf * height) / this.cfg.frameH * glide;
     this.ms = (ms || this.cfg.ms) / (key === "prof" || key === "rival" ? 2 : 1.25);
     this.x = x;
     this.footY = footY;
@@ -163,7 +164,7 @@ class Walker {
   place(cx, footY, height = this.height) {
     this.height = height;
     this.width = (this.cfg.frameW * height) / this.cfg.frameH;
-    this.step = (this.cfg.ppf * height) / this.cfg.frameH;
+    this.step = (this.cfg.ppf * height) / this.cfg.frameH * this.glide;
     this.x = cx - this.width / 2;
     this.footY = footY;
     Object.assign(this.el.style, {
