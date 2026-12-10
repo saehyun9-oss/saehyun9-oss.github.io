@@ -7,9 +7,8 @@
 const A = "assets/";
 
 /* =========================================================
-   Scene0 타이틀 — 줌 아웃 연출
-   교실(학생들이 움직임) → 뒤로 물러나면 그 교실은 학교 1층 창문 속 → 학교 전체 → 위로 올라가 하늘 → 제목 + 시작하기
-   세상(학교 그림) 좌표: 맨 위 흰 하늘 900 + 학교 그림 2912
+   Scene0 타이틀 — 교실 → 줌 트랜지션(교실이 흐려지며 물러나고, 학교 풍경이 겹쳐 들어오며 물러남) → 학교·거리 → 하늘로 쭉 (패럴랙스) → 흰빛 하늘에 제목 + START
+   배경은 레이어 그림(assets/intro/)을 샘플 풀샷(가로 748 × 세로 2000) 위치 그대로 쌓아요. 화면에서는 K배로 키워요
    ========================================================= */
 const INTRO_KIDS = [   // [그림, 왼쪽, 위, 너비, 움직임, 발끝 높이] — 빈 교실 그림(1456×816) 기준. 표 순서 = 겹치는 순서
   ["6", 1292, 60, 101, "type", 247], ["11", 1350, 97, 93, "type", 285], ["3b", 576, 29, 137, "wave", 310], ["1", 502, 77, 129, "breathe", 311],
@@ -17,98 +16,124 @@ const INTRO_KIDS = [   // [그림, 왼쪽, 위, 너비, 움직임, 발끝 높이
   ["9", 834, 219, 125, "run", 459], ["10", 615, 247, 103, "run left", 476], ["8", 1060, 349, 151, "point", 615], ["14", 279, 323, 130, "nod", 622],
   ["3a", 37, 366, 265, "breathe", 650], ["13", 338, 473, 144, "groove", 761], ["12", 77, 457, 134, "breathe", 768],
 ];
+// 배경 레이어 [그림, 왼쪽, 위, 너비, 높이(샘플 기준), 패럴랙스(1 = 카메라와 같이, 작을수록 천천히 = 멀리), 작은 움직임, 구름이 들어오는 쪽(-1 왼쪽, 1 오른쪽)]
+// 표 순서 = 뒤 → 앞
+const INTRO_LAYERS = [
+  ["sky", -6, 0, 761, 2000, 0.55, ""],
+  ["tree_b1", 666, 1823, 80, 135, 0.96, "sway"], ["tree_b2", 229, 1890, 60, 79, 0.96, "sway"],
+  ["cloud_blue", 36, 1248, 325, 190, 0.7, "drift", -1], ["cloud_small", 0, 1000, 173, 159, 0.74, "drift", -1], ["cloud_big", 451, 766, 297, 314, 0.8, "drift", 1],
+  ["road", 0, 1780, 748, 220, 1, ""],
+  ["school", 273, 1632, 225, 351, 1, ""], ["windows", 305, 1708, 136, 220, 1, ""],
+  ["tree1", 104, 1797, 155, 140, 1, "sway"], ["tree2", 563, 1759, 154, 216, 1, "sway"], ["tree3", 219, 1887, 77, 87, 1, "sway"],
+  ["tree4", 456, 1888, 63, 87, 1, "sway"], ["tree5", 56, 1855, 60, 117, 1, "sway"], ["tree6", 658, 1818, 90, 157, 1, "sway"],
+  ["tree7", 199, 1803, 58, 170, 1, "sway"],
+];
 const INTRO = {
-  SKY: 900, SCHOOL_H: 2912,
-  WIN: { x: 897, w: 66, cy: 3101.5 },   // 교실이 들어갈 창문(1층, 정문 오른쪽) 유리 부분: 왼쪽, 너비, 세로 가운데 (세상 좌표)
-  SCHOOL_TOP: 2560,                      // 줌 아웃이 끝났을 때 화면 맨 위가 보는 위치 (학교 전체가 보임)
+  K: 1456 / 748,                         // 샘플 → 화면 배율
+  FOCUS: [373, 1778],                    // 줌 트랜지션이 모이는 곳(샘플 좌표) = 학교 가운데 줄 위에서 두 번째 창문
   HOLD: 3.0,                             // 교실을 보여 주는 시간(초)
-  ZOOM: 3.2,                             // 줌 아웃 시간(초)
-  PAUSE: 0.35,                           // 학교 전체를 잠깐 보여 주는 시간(초)
-  PAN: 3.0,                              // 하늘로 올라가는 시간(초)
+  ZOOM: 1.8,                             // 줌 트랜지션 시간(초)
+  IN: 2.2,                               // 학교 풍경이 들어올 때 처음 배율(클수록 더 많이 물러나요)
+  OUT: 0.42,                             // 교실이 물러나며 작아지는 배율
+  BLUR: 12,                              // 트랜지션 중간의 가장 큰 흐림(px)
+  PAUSE: 0.7,                            // 학교·거리를 보여 주는 시간(초)
+  PAN: 3.4,                              // 하늘로 올라가는 시간(초)
 };
 const ioEase = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);       // 천천히 출발 → 천천히 멈춤
-const zoomEase = (u) => (u < 0.5 ? 16 * u ** 5 : 1 - (-2 * u + 2) ** 5 / 2);     // 줌은 출발·도착을 더 부드럽게
+const smooth01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 async function scene0(el, run) {
-  const I = INTRO, W = I.WIN, S0 = 1456 / W.w;                  // 시작 배율: 창문 속 교실이 화면을 꽉 채움
-  const roomH = (W.w * 816) / 1456, roomTop = W.cy - roomH / 2;  // 창문 속 교실(세상 좌표)의 위쪽
-  await preload([A + "bg/intro_school.webp", A + "bg/intro_cloud_big.webp", A + "bg/intro_cloud_small.webp",
+  const I = INTRO, K = I.K, WH = 2000 * K, YS = WH - 816;      // 세상 높이, 학교·거리를 보여 주는 카메라 위치
+  const fx = I.FOCUS[0] * K, fy = I.FOCUS[1] * K, F = [fx, fy - YS];   // 초점(세상 좌표)과, 학교 화면에서 그 초점이 놓이는 자리
+
+  await preload([...INTRO_LAYERS.map(([n]) => A + `intro/${n}.webp`),
                  A + "intro/classroom.webp", ...INTRO_KIDS.map(([n]) => A + `intro/st${n}.webp`)]);
-  el.style.background = "#fff";
-  const col = html(`<div class="intro-col"><img src="${A}bg/intro_school.webp" style="top:${I.SKY}px;height:${I.SCHOOL_H}px" alt=""></div>`);
-  // 교실은 학교 그림과 따로 화면에 얹어요(크게 확대해도 선명하도록). 카메라에 맞춰 창문 자리로 줄어들어요
+  el.style.background = "#b9d3cf";     // 트랜지션 중 교실 가장자리 뒤로 보이는 색(교실 벽과 비슷하게)
   const room = html(`<div class="intro-room"><img class="ir-bg" src="${A}intro/classroom.webp" alt=""></div>`);
+  const col = html(`<div class="intro-col" style="height:${WH}px"></div>`);
+  const layers = [];
+  INTRO_LAYERS.forEach((l, i) => {
+    const [n, x, y, w, h, f, anim, dir = 0] = l;
+    const d = html(`<div class="il ${anim ? "il-" + anim : ""}" style="left:${x * K}px;top:${y * K}px;width:${w * K}px;height:${h * K}px">
+        <img src="${A}intro/${n}.webp" alt="" style="animation-delay:${(-(i * 1.3) % 7).toFixed(1)}s;${anim === "sway" ? `animation-duration:${(4.2 + (i % 4) * 0.7).toFixed(1)}s` : ""}"></div>`);
+    col.append(d); layers.push([d, f, dir, y * K, h * K]);
+  });
+  const world = html(`<div class="intro-world"></div>`);
+  world.append(col);
   const kids = INTRO_KIDS.map(([n, x, y, w, move, foot], i) => {
     const k = html(`<div class="ir-kid ${move.includes("left") ? "dash-l" : move === "run" ? "dash" : ""}" style="left:${x}px;top:${y}px;width:${w}px;z-index:${i + 1}">
         <img class="ic-${move.split(" ")[0]}" src="${A}intro/st${n}.webp" alt="" style="animation-delay:${(-(i * 0.37) % 1.9).toFixed(2)}s"></div>`);
     room.append(k);
     return [k, Math.min(1, Math.max(0, (foot - 240) / 530))];     // 깊이: 0 = 뒤쪽, 1 = 앞쪽
   });
-  // 패럴랙스: 마우스를 따라 앞줄 학생일수록 많이 움직여요 + 줌 아웃이 시작되면 앞줄이 조금 더 빨리 멀어져요
-  let mx = 0, my = 0, back = 0;
-  const layer = () => kids.forEach(([k, d]) => (k.style.transform =
-    `translate(${(-mx * 14 * d).toFixed(1)}px, ${(-my * 6 * d + back * 40 * d).toFixed(1)}px) scale(${(1 - back * 0.06 * d).toFixed(4)})`));
-  el.onmousemove = (e) => { const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; layer(); };
-  const clouds = [[html(`<img class="intro-cloud big" src="${A}bg/intro_cloud_big.webp" style="left:456px;width:698px" alt="">`), 73],
-                  [html(`<img class="intro-cloud small" src="${A}bg/intro_cloud_small.webp" style="left:374px;width:243px" alt="">`), 541]];
+  // 학생 패럴랙스: 마우스를 따라 앞줄 학생일수록 많이 움직여요
+  let mx = 0, my = 0;
+  const layerKids = () => kids.forEach(([k, d]) => (k.style.transform = `translate(${(-mx * 14 * d).toFixed(1)}px, ${(-my * 6 * d).toFixed(1)}px)`));
+  el.onmousemove = (e) => { const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; layerKids(); };
+  const fade = html(`<div class="intro-fade"></div>`);           // 위로 갈수록 흰빛이 도는 하늘(제목 자리)
   const chars = (s) => [...s].map((c) => (c === " " ? " " : `<span>${c}</span>`)).join("");
   const title = html(`<div class="intro-title">
       <h1><span class="ln">${chars("당신의 하루는")}</span><span class="ln">${chars("24시간이 아니다.")}</span></h1>
       <i class="intro-rule"></i>
       <button class="intro-start clickable" type="button">START</button></div>`);
   title.querySelectorAll("h1 span span").forEach((s, i) => (s.style.transitionDelay = `${0.15 + i * 0.07}s`));
-  el.append(col, room, ...clouds.map(([c]) => c), title);
+  el.append(room, world, fade, title);
 
-  // 카메라: 배율 s와, 화면 왼쪽 위가 보는 세상 위치(X, Y)
+  // 풍경 카메라: 배율 s와, 화면 왼쪽 위가 보는 세상 위치(X, Y). 하늘로 올라갈 때는 레이어마다 다른 속도(패럴랙스)
   const cam = (s, X, Y) => {
     col.style.transform = `scale(${s}) translate(${-X}px, ${-Y}px)`;
-    const rs = (W.w / 1456) * s;                                                     // 교실의 화면 배율
-    room.style.transform = `translate(${(W.x - X) * s}px, ${(roomTop - Y) * s}px) scale(${rs})`;
-    const rw = 1456 * rs;                                                            // 교실이 화면에서 차지하는 너비
-    room.style.opacity = Math.max(0, Math.min(1, (rw - 150) / 420)).toFixed(3);     // 창문 크기에 가까워지면 그림 속 창문으로 녹아들어요
-    room.style.visibility = rw < 150 ? "hidden" : "";
-    clouds.forEach(([c, top]) => (c.style.top = top - Y * 0.82 + "px"));            // 구름은 조금 느리게(깊이감)
+    const up = Math.max(0, YS - Y);                                                  // 학교 화면에서 위로 올라간 거리
+    layers.forEach(([d, f, dir, ly, lh]) => {
+      let tx = 0;
+      if (dir) {                                                                     // 구름: 화면 위에서 내려오며 옆에서 가운데 쪽으로 미끄러져 들어와요
+        const top = (ly - up * (1 - f) - Y) * s;
+        tx = dir * 420 * (1 - smooth01((top + lh) / (lh + 816 * 0.6)));
+      }
+      d.style.transform = f === 1 && !tx ? "" : `translate(${tx.toFixed(1)}px, ${(-up * (1 - f)).toFixed(1)}px)`;
+    });
+    fade.style.opacity = clamp01(1 - Y / 1500).toFixed(3);                           // 하늘 위쪽에 가까워질수록 흰빛
   };
-  const winCx = W.x + W.w / 2, P0 = [728, 408], P1 = [winCx, W.cy - I.SCHOOL_TOP];  // 창문 가운데가 화면에서 놓이는 자리(처음 → 끝)
-  const at = (t) => {
-    if (t < I.HOLD) return [S0, W.x, roomTop];
-    if (t < I.HOLD + I.ZOOM) {                                                       // 줌 아웃: 배율은 일정한 비율로 줄어요(로그 보간)
-      const e = zoomEase((t - I.HOLD) / I.ZOOM), s = Math.pow(S0, 1 - e);
-      const px = P0[0] + (P1[0] - P0[0]) * e, py = P0[1] + (P1[1] - P0[1]) * e;
-      return [s, winCx - px / s, W.cy - py / s];
-    }
-    const t2 = t - I.HOLD - I.ZOOM - I.PAUSE;
-    if (t2 < 0) return [1, 0, I.SCHOOL_TOP];
-    return [1, 0, I.SCHOOL_TOP * (1 - ioEase(Math.min(1, t2 / I.PAN)))];
+  // 줌 트랜지션(u: 0 → 1): 교실은 흐려지며 초점 쪽으로 작아지고, 풍경은 초점을 중심으로 크게 겹쳐 들어와 제자리로 물러나요
+  const transition = (u) => {
+    const e = ioEase(u);
+    const rs = 1 + (I.OUT - 1) * e, rcx = 728 + (F[0] - 728) * e, rcy = 408 + (F[1] - 408) * e;
+    room.style.transform = `translate(${(rcx - 728 * rs).toFixed(1)}px, ${(rcy - 408 * rs).toFixed(1)}px) scale(${rs.toFixed(4)})`;
+    room.style.filter = `blur(${(I.BLUR * smooth01(u / 0.55)).toFixed(1)}px)`;
+    const s = Math.pow(I.IN, 1 - e);                                                 // 풍경 배율: 일정한 비율로 줄어요
+    cam(s, fx - F[0] / s, fy - F[1] / s);
+    world.style.opacity = smooth01((u - 0.02) / 0.55).toFixed(3);
+    const wb = I.BLUR * (1 - smooth01((u - 0.3) / 0.6));
+    world.style.filter = wb > 0.1 ? `blur(${wb.toFixed(1)}px)` : "";
   };
   const END = I.HOLD + I.ZOOM + I.PAUSE + I.PAN;
 
-  // ① 교실이 밝아지며 나타나고 → 뒤로 물러나 학교 → 하늘
-  cam(...at(0));
+  // ① 교실이 밝아지며 나타나고 → 줌 트랜지션 → 학교·거리 → 하늘
+  transition(0);
   fader.style.transition = "none"; fader.style.opacity = 1;
   await wait(30);
   fadeFromBlack(900);
   await new Promise((done) => {
     const t0 = performance.now();
-    let w1 = false, w2 = false;
+    let w1 = false, w2 = false, roomOff = false;
     const f = (now) => {
       if (!isCurrent(run)) return done();
       const t = (now - t0) / 1000;
-      if (!w1 && t > I.HOLD) { w1 = true; SFX.play("intro-whoosh", { volume: 0.45 }); }                 // 줌 아웃
-      if (!w2 && t > I.HOLD + I.ZOOM + I.PAUSE) { w2 = true; SFX.play("intro-whoosh", { volume: 0.7 }); }  // 하늘로
-      const b = Math.min(1, Math.max(0, (t - I.HOLD) / 1.2));
-      if (b !== back) { back = b; layer(); }
-      cam(...at(t));
+      if (!w1 && t > I.HOLD) { w1 = true; SFX.play("intro-whoosh", { volume: 0.6 }); }                    // 줌 트랜지션
+      if (!w2 && t > I.HOLD + I.ZOOM + I.PAUSE) { w2 = true; SFX.play("intro-whoosh", { volume: 0.45 }); }  // 하늘로
+      if (t < I.HOLD + I.ZOOM) transition(clamp01((t - I.HOLD) / I.ZOOM));
+      else {
+        if (!roomOff) { roomOff = true; transition(1); room.style.display = "none"; el.onmousemove = null; }   // 교실은 이제 안 보여서 숨겨요
+        const t2 = t - I.HOLD - I.ZOOM - I.PAUSE;
+        cam(1, 0, t2 < 0 ? YS : YS * (1 - ioEase(Math.min(1, t2 / I.PAN))));
+      }
       t < END ? requestAnimationFrame(f) : done();
     };
     requestAnimationFrame(f);
   });
   if (!isCurrent(run)) return;
-  el.onmousemove = null; room.style.display = "none";   // 교실은 이제 안 보여서 숨겨요
 
-  // ② 구름이 양옆으로 → 제목(한 글자씩 또렷해짐) → START
-  await wait(150);
-  el.classList.add("titled");
-  await wait(600);
+  // ② 제목(한 글자씩 또렷해짐) → START
+  await wait(250);
   title.classList.add("on");
   SFX.play("title-brush");
   await wait(2000);
