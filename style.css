@@ -554,10 +554,12 @@ html, body { overscroll-behavior: none; }
 @keyframes irDashL { from { margin-left: 35px; } to { margin-left: -30px; } }
 /* 제목: 고운바탕 Bold(assets/fonts/intro_title2.woff2, 제목 글자만 담은 파일). 한 글자씩 흐림 → 또렷하게 떠올라요 */
 @font-face { font-family: "IntroSerif"; src: url(assets/fonts/intro_title2.woff2) format("woff2"); font-weight: 700; font-display: block; }
+/* 새 제목 글꼴: 카페24 PRO 슬림 맥스 (SIL OFL 1.1, 제목·START 글자만 담은 파일 assets/fonts/intro_title3.woff2) */
+@font-face { font-family: "IntroTitle3"; src: url(assets/fonts/intro_title3.woff2) format("woff2"); font-weight: 700; font-display: block; }
 .intro-title { position: absolute; inset: 0; z-index: 5; pointer-events: none; text-align: center; color: #1f2b2a; }
 .intro-title h1 {
   position: absolute; left: 0; right: 0; top: 168px; margin: 0;
-  font-family: "IntroSerif", "Pretendard", serif; font-weight: 700; font-size: 92px; line-height: 1.32; letter-spacing: -.015em;
+  font-family: "IntroTitle3", "Pretendard", sans-serif; font-weight: 700; font-size: 112px; line-height: 1.12; letter-spacing: -.005em;
 }
 .intro-title .ln { display: block; }
 .intro-title h1 span span {
