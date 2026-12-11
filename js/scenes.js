@@ -848,7 +848,13 @@ async function scene10(el, run) {
     return `<div class="scr-lines">${one}${one}</div>`;
   };
   const profScreen = html(`<div class="abs mon-screen" style="left:987px;top:254px;width:72px;height:44px">${screenLines()}</div>`);
-  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${screenLines()}</div>`);
+  // 동료 교수 모니터: AI 채팅 화면 (내 질문은 오른쪽 파랑, AI 답은 왼쪽 보라 — 작게 반복해서 올라가요)
+  const aiChatLines = () => {
+    const R = [[0, 46], [1, 80], [1, 64], [0, 38], [1, 86], [1, 52], [0, 44], [1, 74], [1, 60]];
+    const one = R.map(([ai, w]) => `<i class="${ai ? "ai" : "me"}" style="width:${w}%"></i>`).join("");
+    return `<div class="scr-lines ai-chat">${one}${one}</div>`;
+  };
+  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${aiChatLines()}</div>`);
   // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
   const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
   const actx = aura.getContext("2d");
@@ -1014,6 +1020,65 @@ async function scene10(el, run) {
   const shake = (d) => d.animate(Array.from({ length: 13 }, (_, k) =>
     ({ transform: `translateX(${Math.sin((k / 12) * Math.PI * 6) * 3 * (1 - k / 12)}px)` })), { duration: 600 });
   // 인물 머리 위 말풍선 (ms 동안 보였다 사라져요)
+  // 동료 교수의 화면 확대 창: AI에게 업무 맡기기 → 답 받기 → 할 일 체크 → 업무 끝
+  async function rivalAI() {
+    const zoom = html(`<div class="ai-zoom-wrap">
+      <svg class="ai-zoom-call" width="1456" height="816"><circle cx="271" cy="292" r="36"/>
+        <line x1="297" y1="267" x2="372" y2="58"/><line x1="303" y1="306" x2="372" y2="276"/></svg>
+      <div class="ai-zoom">
+        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미</b><span>옆 연구실 교수의 화면</span></div>
+        <div class="az-chat">
+          <div class="az-msg me"></div>
+          <div class="az-msg ai"><span class="az-dots"><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="az-todo"><p class="az-t">오늘 할 일</p>
+          <p><i></i>과제 채점 32건</p><p><i></i>3주차 강의자료</p><p><i></i>학생 메일 답장</p>
+          <div class="az-done">✓ 오늘 업무 끝!</div></div>
+      </div></div>`);
+    el.appendChild(zoom);
+    const me = zoom.querySelector(".az-msg.me"), ai = zoom.querySelector(".az-msg.ai");
+    const typeInto = async (node, text, ms, sfx) => {
+      for (let i = 1; i <= text.length; i++) {
+        if (!isCurrent(run)) return;
+        node.textContent = text.slice(0, i);
+        if (sfx && text[i - 1] !== " ") SFX.play(sfx, { volume: 0.25, gap: 70 });
+        await wait(ms);
+      }
+    };
+    SFX.play("bubble-pop", { volume: 0.6 });
+    zoom.classList.add("on");
+    await wait(450);
+    me.classList.add("on");
+    await typeInto(me, "이번 주 채점이랑 강의자료 정리해 줘", 32, "key-type");
+    if (!isCurrent(run)) return;
+    await wait(250);
+    ai.classList.add("on");                            // AI가 '…' 생각 중
+    await wait(650);
+    if (!isCurrent(run)) return;
+    SFX.play("msg-ping", { volume: 0.45 });
+    await typeInto(ai, "네! 채점 32건을 마쳤고, 3주차 강의자료와 메일 답장 초안도 만들어 두었어요.", 16);
+    if (!isCurrent(run)) return;
+    await wait(300);
+    zoom.classList.add("todo");                        // 채팅이 위로 밀리고 할 일 목록이 나타나요
+    await wait(450);
+    for (const li of zoom.querySelectorAll(".az-todo p i")) {
+      if (!isCurrent(run)) return;
+      li.parentElement.classList.add("ok");
+      SFX.play("count-tick", { volume: 0.5 });
+      await wait(330);
+    }
+    zoom.querySelector(".az-done").classList.add("on");
+    SFX.play("judge-pick", { volume: 0.5 });
+    await wait(300);
+    rvTyping = false;                                  // 다 끝났으니 타자를 멈춰요
+    rivalScreen.classList.add("idle");
+    await wait(1500);
+    if (!isCurrent(run)) return;
+    zoom.classList.remove("on");                       // 확대 창 닫힘
+    await wait(500);
+    zoom.remove();
+  }
+
   const say = (w, text, ms) => {
     const b = html(`<div class="say-bub"></div>`);
     b.textContent = text;
@@ -1054,6 +1119,7 @@ async function scene10(el, run) {
   show(rivalScreen, 500);                              // 앉으면서 모니터가 켜져요
   await show(rivalSeat, 600);
   rival.remove();
+  let rvTyping = true;                                 // 업무를 다 끝내면 false → 타자를 멈춰요
   {                                                    // 앉은 뒤부터 일정한 속도로 타자 (가끔 쉼)
     const rvL = rivalSeat.querySelector(".rv-l"), rvR = rivalSeat.querySelector(".rv-r");
     const RB = "LRLR-LRRL-LRLRL--RLRL-";
@@ -1061,6 +1127,7 @@ async function scene10(el, run) {
     let rLast = -1;
     const rtype = (t) => {
       if (!isCurrent(run)) return;
+      if (!rvTyping) { rvL.style.transform = rvR.style.transform = ""; return; }
       const b = (t - t0) / 120, i = Math.floor(b), f = b - i, who = RB[i % RB.length];
       const p = (h) => (who === h ? Math.sin(Math.PI * f) ** 2 : 0);
       if (i !== rLast) { rLast = i; if (who !== "-") SFX.play("type-tap", { volume: 0.15, gap: 60 }); }   // 옆방 타자 (작게)
@@ -1070,6 +1137,7 @@ async function scene10(el, run) {
     };
     requestAnimationFrame(rtype);
   }
+  rivalAI();                                           // AI로 일을 맡기고 금방 끝내는 모습 (학생들이 오는 동안 뒤에서 함께 진행)
   await wait(1600);
   if (!isCurrent(run)) return;
 

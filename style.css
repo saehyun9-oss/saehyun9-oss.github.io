@@ -487,6 +487,51 @@ html, body { overscroll-behavior: none; }
 }
 .sweat { position: absolute; z-index: 11; opacity: 0; pointer-events: none; }
 
+/* Scene10 동료 교수: 모니터 속 AI 채팅 (작게) */
+.scr-lines.ai-chat i { height: 3px; margin-bottom: 3px; background: #b6a6e8; }
+.scr-lines.ai-chat i.me { margin-left: auto; background: #7fa6c9; }
+
+/* Scene10 동료 교수의 화면 확대 창: AI에게 일 맡기기 → 할 일 체크 → 업무 끝 */
+.ai-zoom-wrap { position: absolute; inset: 0; z-index: 13; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.ai-zoom-wrap.on { opacity: 1; }
+.ai-zoom-call { position: absolute; left: 0; top: 0; overflow: visible; }
+.ai-zoom-call circle { fill: rgba(255,255,255,.18); stroke: #2b2925; stroke-width: 3; }
+.ai-zoom-call line { stroke: #2b2925; stroke-width: 2.5; stroke-dasharray: 6 5; }
+.ai-zoom { position: absolute; left: 372px; top: 58px; width: 380px; height: 218px; overflow: hidden;
+  background: #fbf8f0; border: 3px solid #2b2925; border-radius: 14px; box-shadow: 4px 5px 0 rgba(0,0,0,.25);
+  transform: scale(.85); transform-origin: 0% 100%; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.ai-zoom-wrap.on .ai-zoom { transform: scale(1); }
+.az-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px;
+  background: #ece6f8; border-bottom: 2px solid #2b2925; font-size: 15px; color: #6a6280; }
+.az-head b { font-size: 17px; font-weight: 800; color: #4b3d86; }
+.az-spark { display: inline-block; color: #8b74d6; animation: azSpark 1.6s ease-in-out infinite; }
+@keyframes azSpark { 50% { transform: scale(1.3) rotate(20deg); opacity: .7; } }
+.az-chat { padding: 10px 12px; transition: opacity .3s, transform .35s ease; }
+.ai-zoom-wrap.todo .az-chat { opacity: 0; transform: translateY(-24px); }   /* 할 일 목록이 나오면 채팅은 위로 살짝 사라져요 */
+.az-msg { max-width: 82%; padding: 7px 12px; margin-bottom: 8px; font-size: 15.5px; line-height: 1.45; font-weight: 600;
+  border-radius: 12px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; word-break: keep-all; }
+.az-msg.on { opacity: 1; transform: none; }
+.az-msg.me { margin-left: auto; background: #d7e6f3; color: #1f3b54; border-bottom-right-radius: 3px; }
+.az-msg.ai { background: #ece6f8; color: #3a2f6b; border-bottom-left-radius: 3px; }
+.az-dots i { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: #8b74d6;
+  animation: azDot .9s ease-in-out infinite; }
+.az-dots i:nth-child(2) { animation-delay: .15s; } .az-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes azDot { 50% { transform: translateY(-5px); opacity: .5; } }
+.az-todo { position: absolute; left: 0; right: 0; top: 46px; padding: 10px 18px; background: #fbf8f0;
+  opacity: 0; transform: translateY(30px); transition: opacity .35s, transform .35s; }
+.ai-zoom-wrap.todo .az-todo { opacity: 1; transform: none; }
+.az-todo p { margin: 0 0 7px; font-size: 17px; font-weight: 700; color: #2b2925; display: flex; align-items: center; gap: 10px; }
+.az-todo p.az-t { font-size: 14px; color: #8a8478; margin-bottom: 9px; }
+.az-todo p i { width: 20px; height: 20px; border: 2.5px solid #2b2925; border-radius: 5px; position: relative; flex: none; }
+.az-todo p.ok i { background: #6fb38a; border-color: #3d7a55; animation: azTick .3s ease-out; }
+.az-todo p.ok i::after { content: "✓"; position: absolute; left: 2px; top: -4px; font-size: 17px; font-weight: 900; color: #fff; font-style: normal; }
+.az-todo p.ok { color: #8a8478; text-decoration: line-through; text-decoration-color: #3d7a55; }
+@keyframes azTick { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.az-done { position: absolute; right: 16px; bottom: 12px; padding: 6px 14px; background: #3d7a55; color: #fff;
+  font-size: 18px; font-weight: 800; border-radius: 20px; transform: rotate(-4deg) scale(0); transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
+.az-done.on { transform: rotate(-4deg) scale(1); }
+@media (prefers-reduced-motion: reduce) { .az-spark, .az-dots i { animation: none; } }
+
 /* 엔딩 '시간빈곤이란' 화면의 하루 24시간 막대 (js/ending.js에서 써요) */
 .e-d24 { position: absolute; left: 228px; top: 100px; width: 1000px; color: #e8dfcd; }
 .e-d24 .grp { position: relative; height: 34px; }
