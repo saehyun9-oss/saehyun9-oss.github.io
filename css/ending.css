@@ -194,6 +194,38 @@
 .e-bar { position: absolute; bottom: 204px; width: 150px; border-radius: 4px 4px 0 0;
   transform: scaleY(0); transform-origin: 50% 100%; transition: transform .9s cubic-bezier(.3,.8,.3,1); }
 .e-bar.grow { transform: none; }
+/* 막대 위 미니 학생: 막대와 같은 색. 이득인 쪽은 폴짝폴짝, 반대쪽은 축 처져서 눈물 뚝뚝 */
+.rider { position: absolute; opacity: 0; transform: translateY(-40px); pointer-events: none;
+  transition: opacity .25s, transform .45s cubic-bezier(.3,1.6,.5,1); }
+.rider.on { opacity: 1; transform: none; }
+.rider-body { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.rider.on.happy .rider-body { animation: riderHop .6s cubic-bezier(.3,0,.5,1) .45s infinite; }
+.rider.on.sad .rider-body { animation: riderSad 2.4s ease-in-out .45s infinite; }
+@keyframes riderHop {
+  0%, 100% { transform: translateY(0) scale(1.08, .9); }
+  12% { transform: translateY(0) scale(.94, 1.08); }
+  50% { transform: translateY(-30px) scale(.97, 1.04); }
+  88% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes riderSad {
+  0%, 100% { transform: scale(1, .95) rotate(-2.5deg); }
+  50% { transform: scale(1, .93) rotate(2.5deg); }
+}
+.rider .tear { position: absolute; width: 8px; height: 12px; background: #9fd0f0; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  opacity: 0; }
+.rider.on .tear { animation: tearDrop 1.3s ease-in .6s infinite; }
+.rider.on .tear.t2 { animation-delay: 1.25s; }
+@keyframes tearDrop {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  15% { opacity: 1; transform: translateY(2px) scale(1); }
+  100% { opacity: 0; transform: translateY(34px) scale(.8); }
+}
+.rider-tag { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
+  padding: 3px 10px 4px; background: #f3efe4; color: #2f2d29; font-size: 15px; font-weight: 800; border-radius: 12px; white-space: nowrap; }
+.rider-tag i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.rider-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
+  border: 6px solid transparent; border-bottom: 0; border-top-color: #f3efe4; }
+@media (prefers-reduced-motion: reduce) { .rider-body, .rider .tear { animation: none !important; } }
 .e-bar.now { transition: none; }
 .e-donut { position: absolute; left: 0; top: 0; }
 .e-donut .arc { transition: stroke-dashoffset 1.3s cubic-bezier(.3,.8,.3,1); }
