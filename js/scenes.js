@@ -183,11 +183,12 @@ async function scene1(el, run) {
   el.append(line, img);
   preload([A + "cards/template.webp"]);
 
-  await wait(800);
-  SFX.play("text-in"); await show(line, 1500); await wait(1800); await hide(line, 1500);
-  await wait(600);
-  SFX.play("text-in"); await show(img, 1500); await wait(1800); await hide(img, 1500);
+  // 검은 화면 글귀: 예전보다 1.5배 빠르게 (모든 시간 ÷ 1.5)
+  await wait(530);
+  SFX.play("text-in"); await show(line, 1000); await wait(1200); await hide(line, 1000);
   await wait(400);
+  SFX.play("text-in"); await show(img, 1000); await wait(1200); await hide(img, 1000);
+  await wait(270);
   if (isCurrent(run)) goToScene(2);
 }
 
@@ -728,7 +729,7 @@ async function scene9(el, run) {
   fader.style.opacity = 0;          // 검은 배경이라 바로 시작
 
   for (const img of imgs.slice(0, 2)) {
-    SFX.play("text-in"); await show(img, 1200); await wait(1900); await hide(img, 1200); await wait(300);
+    SFX.play("text-in"); await show(img, 800); await wait(1270); await hide(img, 800); await wait(200);   // 1.5배 빠르게
   }
   if (!isCurrent(run)) return;
   // 분노하는 교수 영상
@@ -743,7 +744,7 @@ async function scene9(el, run) {
   // 마지막 글귀 (검은 화면)
   [...el.children].forEach((c) => { if (!imgs.includes(c)) c.remove(); });
   fader.style.opacity = 0;
-  await show(imgs[2], 1200); await wait(2000); await hide(imgs[2], 1200);
+  await show(imgs[2], 800); await wait(1330); await hide(imgs[2], 800);   // 1.5배 빠르게
   if (!isCurrent(run)) return;
   fader.style.transition = "none"; fader.style.opacity = 1;
   goToScene(10);
@@ -937,7 +938,7 @@ async function scene10(el, run) {
   requestAnimationFrame(type);
 
   // ① 밤 20:00 → 아침 08:00 (약 7.5초)
-  const H0 = 20, H1 = 32, DUR = 7500;     // 원래 15초 → 2배 빠르게
+  const H0 = 20, H1 = 32, DUR = 5000;     // 원래 15초 → 7.5초 → 다시 1.5배 빠르게(5초)
   draw(H0);
   await fadeFromBlack(1200);
   let lastHour = H0;
