@@ -535,6 +535,46 @@ function barsHTML(items, unit, scale) {
       <div class="cf-lab on" style="left:${cx - 130}px"><b>${v}${unit}</b><span><i style="background:${col}"></i>${lab}</span></div>`;
   }).join("");
 }
+// 막대 위 미니 학생: riders = [[학생번호, "happy"|"sad", 이름표(면담한 학생만)], …] (막대 순서대로)
+const RIDER_H = 104;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function ridersHTML(items, scale, riders) {
+  const span = (CH_R - CH_L) / (items.length + 1);
+  return items.map(([v, col], k) => {
+    const rd = riders[k];
+    if (!rd) return "";
+    const [num, mood, tag] = rd;
+    const cfg = WALK["s" + num], h = RIDER_H, w = (cfg.frameW / cfg.frameH) * h;
+    const cx = CH_L + span * (k + 1), top = 612 - v * scale;          // 막대 꼭대기 (바닥선 612)
+    const sheet = `url(assets/chars/walk8/student${pad2(num)}.webp)`, pos = `${-STAND * w}px 0`, size = `${w * NF}px ${h}px`;
+    // 기쁠 때: 머리 양옆으로 퍼지는 손그림 선 + 반짝이 + 음표 (폴짝 뛸 때마다 톡톡 터져요)
+    const joy = mood === "happy" ? `<svg class="joy" width="${w + 76}" height="${h * 0.7}" style="left:-38px;top:${-h * 0.18}px" viewBox="10 0 ${w + 76} ${h * 0.7}">
+        <g class="jl"><path d="M30 ${h * .22} l-18 -10 M26 ${h * .34} l-22 0 M30 ${h * .46} l-18 10"/></g>
+        <g class="jr"><path d="M${w + 66} ${h * .22} l18 -10 M${w + 70} ${h * .34} l22 0 M${w + 66} ${h * .46} l18 10"/></g>
+        <path class="js1" d="M14 ${h * .06} l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+        <path class="js2" d="M${w + 80} ${h * .02} l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/>
+        <text class="jn" x="${w + 74}" y="${h * .64}">♪</text>
+      </svg>` : "";
+    const tears = mood === "sad" ? `<s class="tear" style="left:${w * 0.72}px;top:${h * 0.17}px"></s><s class="tear t2" style="left:${w * 0.18}px;top:${h * 0.19}px"></s>` : "";
+    return `<div class="rider ${mood}" style="left:${cx - w / 2}px;top:${top - h}px;width:${w}px;height:${h}px">
+        <div class="rider-body"><div class="cf" style="width:${w}px;height:${h}px;transform:none"><i style="background:${col};-webkit-mask-image:${sheet};mask-image:${sheet};-webkit-mask-size:${size};mask-size:${size};-webkit-mask-position:${pos};mask-position:${pos}"><b style="background-image:${sheet};background-size:${size};background-position:${pos}"></b></i></div>${tears}${joy}</div>
+        ${tag ? `<div class="rider-tag"><i style="background:${col}"></i>${esc(tag)}</div>` : ""}
+      </div>`;
+  }).join("");
+}
+// 그래프에 올릴 학생 고르기: ① 면담한 학생 중 아직 안 나온 사람 → ② 면담한 학생(이미 나왔어도)
+// → ③ 20명 중 아직 안 나온 사람 → ④ 20명 중 아무나. 같은 유형이 여럿이면 그래프마다 다른 학생이 나와요
+const ridersUsed = [];
+function pickRider(test) {
+  const all = CARDS_DATA.students.filter(test);
+  const met = all.filter((st) => state.interviewed.includes(st.number));
+  const fresh = (list) => list.filter((st) => !ridersUsed.includes(st.number));
+  const pool = [fresh(met), met, fresh(all), all].find((l) => l.length);
+  if (!pool) return null;
+  const st = pool[Math.floor(Math.random() * pool.length)];
+  ridersUsed.push(st.number);
+  return [st.number, met.includes(st) ? st.name_ko : ""];
+}
 function donutHTML(p, col, lab) {
   const r = 190, cx = (CH_L + CH_R) / 2, cy = 390, C = 2 * Math.PI * r;
   return `<svg class="e-donut" width="1456" height="816"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#4a463f" stroke-width="70"/>
@@ -1084,6 +1124,7 @@ async function endingScene11(el, run) {
     if (step.crowd) (useCrowd24 ? crowd24 : crowd).to(step.crowd, labels);
     let x = "";
     if (step.bars) x = barsHTML(step.bars, step.unit, step.scale);
+    if (step.bars && step.riders) x += ridersHTML(step.bars, step.scale, step.riders);
     if (step.donut) x = donutHTML(...step.donut);
     if (step.sentence) x = `<div class="e-sentence">${step.sentence}</div>`;
     if (step.extra) x += step.extra;
@@ -1097,9 +1138,12 @@ async function endingScene11(el, run) {
         box.classList.add("on");
         const bars = box.querySelectorAll(".e-bar"), arcs = box.querySelectorAll(".arc");
         bars.forEach((b, i) => setTimeout(() => { if (b.classList.contains("now")) return; b.classList.add("grow"); SFX.play("bar-grow"); }, 250 + i * 250));
+        // 막대가 다 자라면 그 위에 학생이 톡 올라와요
+        box.querySelectorAll(".rider").forEach((r, i) => setTimeout(() => r.classList.add("on"), 250 + i * 250 + 900));
         arcs.forEach((a) => setTimeout(() => { if (a.style.transition === "none") return; a.style.strokeDashoffset = a.dataset.to; SFX.play("bar-grow"); }, 250));
         pending.push(() => {
           box.querySelectorAll(".e-bar").forEach((b) => b.classList.add("grow", "now"));
+          box.querySelectorAll(".rider").forEach((r) => r.classList.add("on"));
           box.querySelectorAll(".arc").forEach((a) => { a.style.transition = "none"; a.style.strokeDashoffset = a.dataset.to; });
         });
       });
@@ -1209,12 +1253,16 @@ async function endingScene11(el, run) {
     /* ===== AI는 시간을 벌어 준다. 모두에게 똑같이는 아니다 ===== */
     {
       const T = "AI는 시간을 벌어 준다. 모두에게 똑같이는 아니다";
+      const low = pickRider((st) => st.type === "중저활용"), high = pickRider((st) => st.type === "고활용");
       chartStep({ bars: [[2.9, EC.SAND_M, "한 달에 한 번 쓰는 사람"], [5.9, EC.SKY, "매주 쓰는 사람"]], unit: "시간", scale: 55,
+        riders: [low && [low[0], "sad", low[1]], high && [high[0], "happy", high[1]]],
         kicker: "AI를 쓰는 사람이 일주일에 아낀 시간",
         text: `AI를 매주 쓰는 사람은 일주일에 ${em("5.9시간", EC.SKY)}을 아꼈습니다. 한 달에 한 번 쓰는 사람의 두 배입니다.` }, { title: T });
       await next();
       if (!shownA) {   // 쌍 A가 안 나왔을 때만
+        const free = pickRider((st) => st.pay === "무료"), paid = pickRider((st) => st.pay === "유료");
         chartStep({ bars: [[8.3, EC.STEEL, "무료로 쓰는 사람"], [11.4, EC.ORANGE, "돈을 내고 쓰는 사람"]], unit: "%", scale: 30,
+          riders: [free && [free[0], "sad", free[1]], paid && [paid[0], "happy", paid[1]]],
           kicker: "일하는 사람이 AI로 아낀 업무시간",
           text: `무료 AI를 쓰는 사람은 업무시간을 8.3% 아꼈고, ${em("돈을 내고 쓰는 사람", EC.ORANGE)}은 11.4%를 아꼈습니다.` }, { title: T });
         await next();
@@ -1224,7 +1272,9 @@ async function endingScene11(el, run) {
     /* ===== 아낀 시간은 어디로 갔을까 ===== */
     {
       const T = "아낀 시간은 어디로 갔을까";
+      const one = pickRider((st) => st.pay !== "-");   // 같은 학생: 1년 전엔 슬프고, 지금은 기뻐요
       chartStep({ bars: [[1.5, EC.SAND_M, "1년 전"], [3.7, EC.SKY, "지금"]], unit: "시간", scale: 75,
+        riders: one ? [[one[0], "sad", one[1]], [one[0], "happy", one[1]]] : [],
         kicker: "일하는 사람이 AI로 아낀 시간 (일주일)",
         text: `AI 덕분에 일하는 사람이 아낀 시간은 1년 사이 일주일에 1.5시간에서 ${em("3.7시간", EC.SKY)}으로 늘었습니다.` }, { title: T });
       await next();
