@@ -1218,6 +1218,12 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     const ws = [...el.querySelectorAll(".walker")];
     const sorted = [...ws].sort((a, b) => footOf(a) - footOf(b));
+    // 문으로 들어가는 중인 학생들끼리는 들어간 순서대로(먼저 들어간 학생이 늘 뒤) 그려요.
+    // 문 앞에서 발 위치가 거의 같아져 앞뒤가 번갈아 바뀌며 깜빡이지 않게
+    const slots = [], movers = [];
+    sorted.forEach((w, i) => { if (w.dataset.enter) { slots.push(i); movers.push(w); } });
+    movers.sort((a, b) => a.dataset.enter - b.dataset.enter);
+    slots.forEach((s, k) => (sorted[s] = movers[k]));
     if (sorted.some((w, i) => w !== ws[i])) sorted.forEach((w) => el.appendChild(w));
     requestAnimationFrame(sortWalkers);
   };
@@ -1253,12 +1259,14 @@ async function scene10(el, run) {
   const entered = kids.map(async (k, i) => {         // 살짝 간격을 두고 차례로
     await until(tOpenR + 600 + i * 420);
     if (!isCurrent(run)) return;
+    k.el.dataset.enter = i;
     await k.walkPath(DOOR.R.cx + (i % 2 ? -6 : 6), DOOR.R.foot, H_DOOR);
     if (i === kids.length - 1) lastAtDoor = performance.now();
     k.el.style.zIndex = 4;
     const [ix, iy] = INSIDE[i];
     // 문 안으로 곧장 들어가 교실 바닥 높이에 먼저 선 다음 옆으로 걸어요 (발이 벽에 가려지지 않게)
     await k.walkPath(DOOR.R.cx + (i % 2 ? -6 : 6), iy, H_IN + (i % 2 ? -6 : 0));
+    delete k.el.dataset.enter;                         // 교실 바닥에 섰으면 다시 발 위치로 앞뒤를 정해요
     if (!isCurrent(run)) return;
     await k.walkPath(ix, iy, H_IN + (i % 2 ? -6 : 0));
   });
