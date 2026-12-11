@@ -584,7 +584,6 @@ async function scene5(el, run) {
     const art = html(`<div class="article">
         <span class="back-link clickable">← 되돌아가기</span>
         <h1></h1><h2></h2><div class="by"></div><div class="paras"></div>
-        <div class="sources"><b>출처</b></div>
         <span class="back-link clickable">← 되돌아가기</span>
       </div>`);
     $("h1", art).textContent = a.title;
@@ -602,14 +601,6 @@ async function scene5(el, run) {
         });
         $(".paras", art).appendChild(t);
       }
-    });
-    a.sources.forEach(([name, url, note]) => {
-      const d = document.createElement("div");
-      d.innerHTML = `· <span></span> <a target="_blank" rel="noopener"></a> <span class="note"></span>`;
-      d.children[0].textContent = name;
-      d.children[1].textContent = url; d.children[1].href = url;
-      d.children[2].textContent = note ? `(${note})` : "";
-      $(".sources", art).appendChild(d);
     });
     art.querySelectorAll(".back-link").forEach((b) => (b.onclick = () => { SFX.play("mouse-click"); showResults(false); }));
     body.innerHTML = "";
