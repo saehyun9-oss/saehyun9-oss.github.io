@@ -814,7 +814,7 @@ async function scene10(el, run) {
   const passNums = [...new Set([2, 11, 19, 7, ...CARDS_DATA.students.map((s) => s.number)])]
     .filter((n) => !five.includes(n)).slice(0, 4);
   const P = A + "layers/";
-  await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
+  await preload([A + "chars/rival/relax_coffee.webp", A + "chars/rival/relax_smile.webp", P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
     ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", ...["body", "armL", "armR"].map((k) => A + "chars/rival/seated_" + k + ".webp"),
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
@@ -848,7 +848,13 @@ async function scene10(el, run) {
     return `<div class="scr-lines">${one}${one}</div>`;
   };
   const profScreen = html(`<div class="abs mon-screen" style="left:987px;top:254px;width:72px;height:44px">${screenLines()}</div>`);
-  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${screenLines()}</div>`);
+  // 동료 교수 모니터: AI 채팅 화면 (내 질문은 오른쪽 파랑, AI 답은 왼쪽 보라 — 작게 반복해서 올라가요)
+  const aiChatLines = () => {
+    const R = [[0, 46], [1, 80], [1, 64], [0, 38], [1, 86], [1, 52], [0, 44], [1, 74], [1, 60]];
+    const one = R.map(([ai, w]) => `<i class="${ai ? "ai" : "me"}" style="width:${w}%"></i>`).join("");
+    return `<div class="scr-lines ai-chat">${one}${one}</div>`;
+  };
+  const rivalScreen = html(`<div class="abs mon-screen" style="left:233px;top:272px;width:75px;height:40px;opacity:0">${aiChatLines()}</div>`);
   // 초반 '열정 오오라': 교수 뒤에서 일렁이는 불꽃. 밤이 깊어질수록 사그라들어요
   const aura = html(`<canvas class="abs aura" width="320" height="360" style="left:822px;top:118px;z-index:4;opacity:.7" alt=""></canvas>`);   // opacity .7 = 이전보다 옅게(70%)
   const actx = aura.getContext("2d");
@@ -897,6 +903,29 @@ async function scene10(el, run) {
     <img src="${A}chars/rival/seated_body.webp" alt="">
     <img class="rv-l" src="${A}chars/rival/seated_armL.webp" alt="">
     <img class="rv-r" src="${A}chars/rival/seated_armR.webp" alt=""></div>`);
+  // 업무를 끝낸 동료 교수: 몸을 돌려 옆모습으로 쉬는 그림 2장 (커피 → 미소), 옆에서 본 의자
+  const RX = 188, RY = 220, RH = 245, RW = 127;          // 뒷모습(rivalSeat)과 같은 자리·같은 크기
+  const rivalRelax = html(`<div class="abs rival-relax" style="left:${RX}px;top:${RY}px;width:${RW}px;height:${RH}px;z-index:4;opacity:0">
+    <div class="rr-body">
+      <img class="rr-coffee" src="${A}chars/rival/relax_coffee.webp" alt="">
+      <img class="rr-smile" src="${A}chars/rival/relax_smile.webp" alt="" style="opacity:0">
+      <div class="rr-steam"><i></i><i></i><i></i></div></div>
+    <div class="rr-fx">
+      <span class="rr-note n1">♪</span><span class="rr-note n2">♫</span><span class="rr-note n3">♪</span>
+      <svg class="rr-lines" width="40" height="44" viewBox="0 0 40 44"><path d="M6 12 L18 4 M4 24 L20 22 M6 36 L18 42"/></svg>
+      <svg class="rr-star s1" width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s2" width="16" height="16" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s3" width="18" height="18" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+    </div></div>`);
+  const RS = RY + 205, RF = 466, RC = RX + 52;           // 방석 높이, 바닥, 의자 가운데
+  const rivalChairSide = html(`<svg class="abs chair" style="left:${RC - 70}px;top:${RS - 60}px;z-index:4;opacity:0" width="130" height="${RF - RS + 70}" viewBox="${RC - 70} ${RS - 60} 130 ${RF - RS + 70}">
+    <line x1="${RC - 34}" y1="${RS + 2}" x2="${RC - 54}" y2="${RS - 50}" stroke="#14161a" stroke-width="15" stroke-linecap="round"/>
+    <line x1="${RC - 34}" y1="${RS + 2}" x2="${RC - 54}" y2="${RS - 50}" stroke="#2a2e36" stroke-width="11" stroke-linecap="round"/>
+    <rect x="${RC - 38}" y="${RS}" width="72" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="${RC - 4}" y="${RS + 9}" width="7" height="${RF - RS - 21}" fill="#1b1d22"/>
+    <line x1="${RC - 29}" y1="${RF - 6}" x2="${RC + 29}" y2="${RF - 6}" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${RC - 29}" cy="${RF}" r="3.5" fill="#111"/><circle cx="${RC}" cy="${RF}" r="3.5" fill="#111"/><circle cx="${RC + 29}" cy="${RF}" r="3.5" fill="#111"/>
+  </svg>`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
   const doorR = html(`<img class="abs door" src="${P}door_R.webp" style="left:754px;top:176px;z-index:7" alt="">`);
   const clock = html(`<div class="clock-tag">20:00</div>`);
@@ -905,7 +934,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
+    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair, rivalChairSide, rivalRelax,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -1014,6 +1043,121 @@ async function scene10(el, run) {
   const shake = (d) => d.animate(Array.from({ length: 13 }, (_, k) =>
     ({ transform: `translateX(${Math.sin((k / 12) * Math.PI * 6) * 3 * (1 - k / 12)}px)` })), { duration: 600 });
   // 인물 머리 위 말풍선 (ms 동안 보였다 사라져요)
+  // 동료 교수의 화면 확대 창: AI에게 업무 맡기기 → 답 받기 → 할 일 체크 → 업무 끝
+  async function rivalAI() {
+    const zoom = html(`<div class="ai-zoom-wrap">
+      <svg class="ai-zoom-call" width="1456" height="816"><circle cx="271" cy="292" r="36"/>
+        <line x1="297" y1="267" x2="372" y2="44"/><line x1="303" y1="306" x2="372" y2="318"/></svg>
+      <div class="ai-zoom">
+        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미 <em class="az-pro">PRO</em></b><span>유료 프로 모델</span></div>
+        <div class="az-chat">
+          <div class="az-file">📎 채점기준표.pdf</div>
+          <div class="az-msg me"></div>
+          <div class="az-tag q">구체적인 질문 + 자료 첨부</div>
+          <div class="az-msg ai"><span class="az-dots"><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="az-todo"><p class="az-t">오늘 할 일</p>
+          <p><i></i><s>과제 32건 채점 (AI)</s></p>
+          <p><i></i><s>애매한 답안 3건 직접 확인</s> <span class="az-tag v">결과 검증</span></p>
+          <p><i></i><s>강의자료·메일 초안 검토</s> <span class="az-tag v">결과 검증</span></p>
+          <div class="az-done">✓ 오늘 업무 끝!</div></div>
+      </div></div>`);
+    el.appendChild(zoom);
+    const me = zoom.querySelector(".az-msg.me"), ai = zoom.querySelector(".az-msg.ai");
+    const typeInto = async (node, text, ms, sfx) => {
+      for (let i = 1; i <= text.length; i++) {
+        if (!isCurrent(run)) return;
+        node.textContent = text.slice(0, i);
+        if (sfx && text[i - 1] !== " ") SFX.play(sfx, { volume: 0.25, gap: 70 });
+        await wait(ms);
+      }
+    };
+    SFX.play("bubble-pop", { volume: 0.6 });
+    zoom.classList.add("on");
+    await wait(450);
+    zoom.querySelector(".az-file").classList.add("on");   // 자료부터 첨부
+    SFX.play("mouse-click", { volume: 0.4 });
+    await wait(300);
+    me.classList.add("on");
+    await typeInto(me, "3주차 과제 32건을 첨부한 채점 기준표대로 채점하고, 항목별 점수 근거를 적어 줘. 판단이 애매한 답안은 따로 표시해 줘.", 22, "key-type");
+    if (!isCurrent(run)) return;
+    zoom.querySelector(".az-tag.q").classList.add("on");   // '좋은 질문' 표시
+    await wait(450);
+    ai.classList.add("on");                            // AI가 '…' 생각 중
+    await wait(650);
+    if (!isCurrent(run)) return;
+    SFX.play("msg-ping", { volume: 0.45 });
+    await typeInto(ai, "채점을 마쳤어요. 항목별 근거를 정리했고, 판단이 애매한 답안 3건은 표시해 두었어요.", 16);
+    if (!isCurrent(run)) return;
+    await wait(300);
+    zoom.classList.add("todo");                        // 채팅이 위로 밀리고 할 일 목록이 나타나요
+    await wait(450);
+    for (const li of zoom.querySelectorAll(".az-todo p i")) {
+      if (!isCurrent(run)) return;
+      li.parentElement.classList.add("ok");
+      SFX.play("count-tick", { volume: 0.5 });
+      await wait(420);
+    }
+    zoom.querySelector(".az-done").classList.add("on");
+    SFX.play("judge-pick", { volume: 0.5 });
+    await wait(300);
+    rvTyping = false;                                  // 다 끝났으니 타자를 멈춰요
+    rivalScreen.classList.add("idle");
+    await wait(1500);
+    if (!isCurrent(run)) return;
+    zoom.classList.remove("on");                       // 확대 창 닫힘
+    await wait(500);
+    zoom.remove();
+    // 몸을 돌려 옆모습 의자에 앉아 커피 한 잔 (뒷모습·뒷모습 의자 → 옆모습·옆모습 의자)
+    if (!isCurrent(run)) return;
+    hide(rivalSeat, 500); hide(rivalChair, 500);
+    show(rivalChairSide, 500); await show(rivalRelax, 500);
+    rivalRelax.classList.add("sip", "happy");          // 김이 모락모락 + 음표·반짝이·흥 선 + 통통 튀기
+    await wait(5200);
+    if (!isCurrent(run)) return;
+    // 커피를 내려놓고 여유롭게 미소
+    rivalRelax.classList.remove("sip");
+    hide(rivalRelax.querySelector(".rr-coffee"), 600); show(rivalRelax.querySelector(".rr-smile"), 600);
+    await wait(3800);
+    if (!isCurrent(run)) return;
+    // 일어나서 왼쪽 문으로 나가 → 복도 안쪽(학생들보다 살짝 뒤)에서 잠깐 멈춤 → 음표를 띄우며 통통 걸어서 화면 왼쪽으로 퇴근
+    const out = new Walker(el, "rival", { height: H_IN, footY: IN_FOOT, x: 0, ms: 65, z: 4, glide: 1.75, sound: "step", soundVol: 0.4 });
+    out.place(252, IN_FOOT, H_IN);
+    out.face("left");
+    out.el.style.opacity = 0;
+    hide(rivalRelax, 450); await show(out.el, 450);     // 앉은 모습 → 선 모습
+    if (!isCurrent(run)) return;
+    openDoor(doorL);
+    await out.walkPath(DOOR.L.cx + 6, IN_FOOT, H_IN);
+    if (!isCurrent(run)) return;
+    await out.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
+    if (!isCurrent(run)) return;
+    out.el.style.zIndex = 8;                           // 이제 복도(벽 앞). 학생들과 같은 층 → 발 위치로 앞뒤가 정해져요
+    out.el.classList.add("happy-walk");                // 걸을 때 통통
+    // 음표·반짝이가 동료 교수를 따라다녀요
+    const fx = html(`<div class="walk-fx"><span class="rr-note n1">♪</span><span class="rr-note n2">♫</span><span class="rr-note n3">♪</span>
+      <svg class="rr-star s1" width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s3" width="18" height="18" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg></div>`);
+    el.appendChild(fx);
+    const follow = () => {
+      if (!fx.isConnected || !out.el.isConnected) return fx.remove();
+      fx.style.left = (out.x + out.width / 2) + "px";
+      fx.style.top = (parseFloat(out.el.style.top)) + "px";
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+    const BACK_Y = 712;                                // 복도를 지나는 학생들(발 800)보다 살짝 뒤
+    await out.walkPath(250, BACK_Y, hOf(BACK_Y));
+    if (!isCurrent(run)) return;
+    closeDoor(doorL);
+    out.face("right");                                 // 잠깐 멈춰 학생들 쪽을 바라보고
+    await wait(1300);
+    if (!isCurrent(run)) return;
+    await out.walkPath(-260, BACK_Y, hOf(BACK_Y));     // 즐겁게 퇴근
+    fx.remove();
+    out.remove();
+  }
+
   const say = (w, text, ms) => {
     const b = html(`<div class="say-bub"></div>`);
     b.textContent = text;
@@ -1054,6 +1198,7 @@ async function scene10(el, run) {
   show(rivalScreen, 500);                              // 앉으면서 모니터가 켜져요
   await show(rivalSeat, 600);
   rival.remove();
+  let rvTyping = true;                                 // 업무를 다 끝내면 false → 타자를 멈춰요
   {                                                    // 앉은 뒤부터 일정한 속도로 타자 (가끔 쉼)
     const rvL = rivalSeat.querySelector(".rv-l"), rvR = rivalSeat.querySelector(".rv-r");
     const RB = "LRLR-LRRL-LRLRL--RLRL-";
@@ -1061,6 +1206,7 @@ async function scene10(el, run) {
     let rLast = -1;
     const rtype = (t) => {
       if (!isCurrent(run)) return;
+      if (!rvTyping) { rvL.style.transform = rvR.style.transform = ""; return; }
       const b = (t - t0) / 120, i = Math.floor(b), f = b - i, who = RB[i % RB.length];
       const p = (h) => (who === h ? Math.sin(Math.PI * f) ** 2 : 0);
       if (i !== rLast) { rLast = i; if (who !== "-") SFX.play("type-tap", { volume: 0.15, gap: 60 }); }   // 옆방 타자 (작게)
@@ -1070,6 +1216,7 @@ async function scene10(el, run) {
     };
     requestAnimationFrame(rtype);
   }
+  rivalAI();                                           // AI로 일을 맡기고 금방 끝내는 모습 (학생들이 오는 동안 뒤에서 함께 진행)
   await wait(1600);
   if (!isCurrent(run)) return;
 
