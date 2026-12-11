@@ -1379,7 +1379,7 @@ async function scene12(el, run) {
   el.append(
     html(`<div class="end-text">
         <p class="when">몇 년 뒤...</p>
-        <h1>다시 한 번<br>과거를<br>되짚어 보면서...</h1>
+        <h1>다시 한 번<br><span style="white-space:nowrap">과거를 되짚어 보면서...</span></h1>
         <button class="btn" id="restart">처음부터 다시</button>
       </div>`),
     // 교수 왼쪽 말풍선
