@@ -1356,15 +1356,15 @@ function animateStep(box) {
 async function scene12(el, run) {
   await preload([A + "bg/regret.jpg"]);
   el.append(
-    html(`<img class="full" src="${A}bg/regret.jpg" alt="몇 년 뒤, 후회하는 교수">`),
+    html(`<img class="full" src="${A}bg/regret.jpg" alt="몇 년 뒤, 과거를 되짚어 보는 교수">`),
     html(`<div class="end-text">
         <p class="when">몇 년 뒤,</p>
-        <h1>배울 시간이 없다고<br>넘긴 과거가<br>너무 후회된다...</h1>
+        <h1>과거를<br>되짚어 보면서...</h1>
         <button class="btn" id="restart">처음부터 다시</button>
       </div>`),
     // 교수 왼쪽 말풍선
     html(`<div class="speech tail-top-right end-speech">
-        <span class="who">교수</span>그때, 내가 AI를 무시하지도, 시간 빈곤이 있던 학생들을 무시하지도 않았더라면...
+        <span class="who">교수</span>그때 나도, 그 학생들도... 게을러서 그랬던 게 아니었구나.
       </div>`)
   );
   SFX.play("ending-chime");
