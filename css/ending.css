@@ -238,8 +238,8 @@
 .rider-tag { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
   padding: 3px 10px 4px; background: #f3efe4; color: #2f2d29; font-size: 15px; font-weight: 800; border-radius: 12px; white-space: nowrap; }
 .rider-tag i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
-.rider-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
-  border: 6px solid transparent; border-bottom: 0; border-top-color: #f3efe4; }
+.rider-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;   /* 꼬리를 1px 겹쳐 붙여서 이음새 줄이 안 생기게 */
+  border: 7px solid transparent; border-width: 7px 6px 0; border-top-color: #f3efe4; }
 @media (prefers-reduced-motion: reduce) { .rider-body, .rider .tear, .rider .joy > * { animation: none !important; } }
 .e-bar.now { transition: none; }
 .e-donut { position: absolute; left: 0; top: 0; }
@@ -260,8 +260,8 @@
 .cf-tag i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 .cf.hop i { animation: figHop .45s ease-in-out infinite; }
 @keyframes figHop { 50% { transform: translateY(-9px); } }
-.cf-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
-  border: 6px solid transparent; border-bottom: 0; border-top-color: #f3efe4; }
+.cf-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;   /* 꼬리를 1px 겹쳐 붙여서 이음새 줄이 안 생기게 */
+  border: 7px solid transparent; border-width: 7px 6px 0; border-top-color: #f3efe4; }
 .cf-lab { position: absolute; top: 626px; width: 260px; text-align: center; opacity: 0; transition: opacity .35s; }
 .cf-lab.on { opacity: 1; }
 .cf-lab b { display: block; font-size: 34px; font-variant-numeric: tabular-nums; }
