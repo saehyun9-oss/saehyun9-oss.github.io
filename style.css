@@ -587,6 +587,15 @@ html, body { overscroll-behavior: none; }
   50% { border-color: rgba(127,176,196,.95); box-shadow: 0 8px 20px rgba(31,43,42,.18), 0 0 0 7px rgba(143,184,203,.25); }
 }
 
+/* 소리가 막혔을 때 처음 한 번 뜨는 시작 화면 (검은 화면 위) */
+.intro-gate { position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: transparent; border: 0; cursor: pointer; color: #f3efe4;
+  font-family: "Pretendard", sans-serif; font-size: 32px; font-weight: 700; letter-spacing: .1em;   /* 제목 글꼴엔 이 글자들이 없어서 Pretendard */
+  opacity: 0; transition: opacity .45s ease; }
+.intro-gate.on { opacity: 1; animation: gateBreathe 2.4s ease-in-out .5s infinite; }
+.intro-gate small { font-family: "Pretendard", sans-serif; font-size: 17px; font-weight: 500; letter-spacing: .04em; color: rgba(243,239,228,.6); }
+@keyframes gateBreathe { 50% { opacity: .55; } }
+
 /* ===== 진행 단계 표시줄 (왼쪽 위) ===== */
 #progress {
   position: absolute; left: 16px; top: 14px; z-index: 55;
