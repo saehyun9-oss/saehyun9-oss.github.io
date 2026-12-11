@@ -577,6 +577,14 @@ html, body { overscroll-behavior: none; }
 .rival-relax.happy .rr-star { animation: rrTwinkle 1.2s ease-in-out infinite; }
 .rr-star.s2 { animation-delay: .4s !important; } .rr-star.s3 { animation-delay: .8s !important; }
 @keyframes rrTwinkle { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+/* 퇴근하는 동료 교수: 걸을 때 통통, 머리 위로 음표·반짝이가 따라가요 */
+.walker.happy-walk { animation: hwBob .34s ease-in-out infinite alternate; }
+@keyframes hwBob { from { translate: 0 0; } to { translate: 0 -7px; } }
+.walk-fx { position: absolute; z-index: 9; width: 0; height: 0; pointer-events: none; }
+.walk-fx .rr-note { animation: rrNote 2.4s ease-in-out infinite; }
+.walk-fx .rr-note.n1 { left: 26px; top: 10px; } .walk-fx .rr-note.n2 { left: 46px; top: -26px; } .walk-fx .rr-note.n3 { left: -70px; top: -4px; }
+.walk-fx .rr-star { animation: rrTwinkle 1.2s ease-in-out infinite; }
+.walk-fx .rr-star.s1 { left: -46px; top: -30px; } .walk-fx .rr-star.s3 { left: 8px; top: -40px; }
 @media (prefers-reduced-motion: reduce) { .rr-steam i, .rival-relax.happy .rr-body, .rival-relax.happy .rr-note, .rival-relax.happy .rr-lines, .rival-relax.happy .rr-star { animation: none; } .rr-note { opacity: 1; } }
 
 /* 엔딩 '시간빈곤이란' 화면의 하루 24시간 막대 (js/ending.js에서 써요) */

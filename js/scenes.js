@@ -1120,8 +1120,7 @@ async function scene10(el, run) {
     hide(rivalRelax.querySelector(".rr-coffee"), 600); show(rivalRelax.querySelector(".rr-smile"), 600);
     await wait(3800);
     if (!isCurrent(run)) return;
-    // 일어나서 왼쪽 문으로 나가 복도를 따라 화면 왼쪽으로 퇴근 (들어올 때 길을 거꾸로)
-    const H_OUT = H_NEAR * 1.3;
+    // 일어나서 왼쪽 문으로 나가 → 복도 안쪽(학생들보다 살짝 뒤)에서 잠깐 멈춤 → 음표를 띄우며 통통 걸어서 화면 왼쪽으로 퇴근
     const out = new Walker(el, "rival", { height: H_IN, footY: IN_FOOT, x: 0, ms: 65, z: 4, glide: 1.75, sound: "step", soundVol: 0.4 });
     out.place(252, IN_FOOT, H_IN);
     out.face("left");
@@ -1133,12 +1132,29 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     await out.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
     if (!isCurrent(run)) return;
-    out.el.style.zIndex = 8;                           // 이제 복도(벽 앞)
-    const away = out.walkPath(150, 800, H_OUT).then(() => isCurrent(run) && out.walkPath(-300, 800, H_OUT));
-    await wait(500);
+    out.el.style.zIndex = 8;                           // 이제 복도(벽 앞). 학생들과 같은 층 → 발 위치로 앞뒤가 정해져요
+    out.el.classList.add("happy-walk");                // 걸을 때 통통
+    // 음표·반짝이가 동료 교수를 따라다녀요
+    const fx = html(`<div class="walk-fx"><span class="rr-note n1">♪</span><span class="rr-note n2">♫</span><span class="rr-note n3">♪</span>
+      <svg class="rr-star s1" width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s3" width="18" height="18" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg></div>`);
+    el.appendChild(fx);
+    const follow = () => {
+      if (!fx.isConnected || !out.el.isConnected) return fx.remove();
+      fx.style.left = (out.x + out.width / 2) + "px";
+      fx.style.top = (parseFloat(out.el.style.top)) + "px";
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+    const BACK_Y = 712;                                // 복도를 지나는 학생들(발 800)보다 살짝 뒤
+    await out.walkPath(250, BACK_Y, hOf(BACK_Y));
     if (!isCurrent(run)) return;
     closeDoor(doorL);
-    await away;
+    out.face("right");                                 // 잠깐 멈춰 학생들 쪽을 바라보고
+    await wait(1300);
+    if (!isCurrent(run)) return;
+    await out.walkPath(-260, BACK_Y, hOf(BACK_Y));     // 즐겁게 퇴근
+    fx.remove();
     out.remove();
   }
 
