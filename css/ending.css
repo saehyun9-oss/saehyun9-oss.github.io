@@ -181,7 +181,8 @@
   background: #fbf8f0; color: #2b2925; font-size: 17px; font-weight: 700; line-height: 1.4; text-wrap: balance;
   border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.5); opacity: 0; transform: translateX(-6px);
   transition: opacity .25s, transform .25s; pointer-events: none; }
-.mini .tip::before { content: ""; position: absolute; left: -8px; top: 22px; border: 8px solid transparent; border-left: 0; border-right-color: #fbf8f0; }
+.mini .tip::before { content: ""; position: absolute; left: -7px; top: 22px;   /* 꼬리를 1px 겹쳐 붙여서 이음새 줄이 안 생기게 */
+   border: 8px solid transparent; border-left: 0; border-right-color: #fbf8f0; }
 .mini .tip:empty { display: none; }
 .mini .idp:hover ~ .tip { opacity: 1; transform: none; }
 .e-p .quote { font-size: 22px; color: #f3efe4; }
