@@ -814,7 +814,7 @@ async function scene10(el, run) {
   const passNums = [...new Set([2, 11, 19, 7, ...CARDS_DATA.students.map((s) => s.number)])]
     .filter((n) => !five.includes(n)).slice(0, 4);
   const P = A + "layers/";
-  await preload([P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
+  await preload([A + "chars/rival/relax_coffee.webp", A + "chars/rival/relax_smile.webp", P + "back_rooms.webp", P + "hallway_wall.webp", P + "glass.webp", P + "door_L.webp", P + "door_R.webp",
     P + "sun.webp", P + "moon.webp", A + "furniture/desk_left.webp", A + "furniture/desk_right.webp",
     ...["head", "body", "armL", "armR"].map((k) => A + "chars/prof/working_" + k + ".webp"), A + "chars/prof/sleeping.webp", ...["body", "armL", "armR"].map((k) => A + "chars/rival/seated_" + k + ".webp"),
     ...Walker.sources("rival"), ...[...five, ...passNums].flatMap((n) => Walker.sources("s" + n))]);
@@ -903,6 +903,21 @@ async function scene10(el, run) {
     <img src="${A}chars/rival/seated_body.webp" alt="">
     <img class="rv-l" src="${A}chars/rival/seated_armL.webp" alt="">
     <img class="rv-r" src="${A}chars/rival/seated_armR.webp" alt=""></div>`);
+  // 업무를 끝낸 동료 교수: 몸을 돌려 옆모습으로 쉬는 그림 2장 (커피 → 미소), 옆에서 본 의자
+  const RX = 188, RY = 220, RH = 245, RW = 127;          // 뒷모습(rivalSeat)과 같은 자리·같은 크기
+  const rivalRelax = html(`<div class="abs rival-relax" style="left:${RX}px;top:${RY}px;width:${RW}px;height:${RH}px;z-index:4;opacity:0">
+    <img class="rr-coffee" src="${A}chars/rival/relax_coffee.webp" alt="">
+    <img class="rr-smile" src="${A}chars/rival/relax_smile.webp" alt="" style="opacity:0">
+    <div class="rr-steam"><i></i><i></i><i></i></div></div>`);
+  const RS = RY + 205, RF = 466, RC = RX + 52;           // 방석 높이, 바닥, 의자 가운데
+  const rivalChairSide = html(`<svg class="abs chair" style="left:${RC - 70}px;top:${RS - 60}px;z-index:4;opacity:0" width="130" height="${RF - RS + 70}" viewBox="${RC - 70} ${RS - 60} 130 ${RF - RS + 70}">
+    <line x1="${RC - 34}" y1="${RS + 2}" x2="${RC - 54}" y2="${RS - 50}" stroke="#14161a" stroke-width="15" stroke-linecap="round"/>
+    <line x1="${RC - 34}" y1="${RS + 2}" x2="${RC - 54}" y2="${RS - 50}" stroke="#2a2e36" stroke-width="11" stroke-linecap="round"/>
+    <rect x="${RC - 38}" y="${RS}" width="72" height="9" rx="4" fill="#23262d" stroke="#14161a" stroke-width="2"/>
+    <rect x="${RC - 4}" y="${RS + 9}" width="7" height="${RF - RS - 21}" fill="#1b1d22"/>
+    <line x1="${RC - 29}" y1="${RF - 6}" x2="${RC + 29}" y2="${RF - 6}" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${RC - 29}" cy="${RF}" r="3.5" fill="#111"/><circle cx="${RC}" cy="${RF}" r="3.5" fill="#111"/><circle cx="${RC + 29}" cy="${RF}" r="3.5" fill="#111"/>
+  </svg>`);
   const doorL = html(`<img class="abs door" src="${P}door_L.webp" style="left:28px;top:176px;z-index:7" alt="">`);
   const doorR = html(`<img class="abs door" src="${P}door_R.webp" style="left:754px;top:176px;z-index:7" alt="">`);
   const clock = html(`<div class="clock-tag">20:00</div>`);
@@ -911,7 +926,7 @@ async function scene10(el, run) {
     html(`<img class="full" src="${P}back_rooms.webp" style="z-index:2" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_left.webp" style="left:188px;top:265px;width:272px;z-index:3" alt="">`),
     html(`<img class="abs" src="${A}furniture/desk_right.webp" style="left:903px;top:247px;width:269px;z-index:3" alt="">`),
-    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair,
+    profScreen, rivalScreen, aura, profWork, profChairSide, profSleep, rivalSeat, profChair, rivalChair, rivalChairSide, rivalRelax,
     html(`<img class="full" src="${P}hallway_wall.webp" style="z-index:5" alt="">`),
     html(`<img class="full" src="${P}glass.webp" style="z-index:6" alt="">`),
     doorL, doorR, tint, clock
@@ -1026,7 +1041,7 @@ async function scene10(el, run) {
       <svg class="ai-zoom-call" width="1456" height="816"><circle cx="271" cy="292" r="36"/>
         <line x1="297" y1="267" x2="372" y2="44"/><line x1="303" y1="306" x2="372" y2="318"/></svg>
       <div class="ai-zoom">
-        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미 <em class="az-pro">PRO</em></b><span>유료 프로 모델 · 옆 연구실 교수의 화면</span></div>
+        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미 <em class="az-pro">PRO</em></b><span>유료 프로 모델</span></div>
         <div class="az-chat">
           <div class="az-file">📎 채점기준표.pdf</div>
           <div class="az-msg me"></div>
@@ -1085,6 +1100,16 @@ async function scene10(el, run) {
     zoom.classList.remove("on");                       // 확대 창 닫힘
     await wait(500);
     zoom.remove();
+    // 몸을 돌려 옆모습 의자에 앉아 커피 한 잔 (뒷모습·뒷모습 의자 → 옆모습·옆모습 의자)
+    if (!isCurrent(run)) return;
+    hide(rivalSeat, 500); hide(rivalChair, 500);
+    show(rivalChairSide, 500); await show(rivalRelax, 500);
+    rivalRelax.classList.add("sip");                   // 김이 모락모락 + 음표
+    await wait(5200);
+    if (!isCurrent(run)) return;
+    // 커피를 내려놓고 여유롭게 미소
+    rivalRelax.classList.remove("sip");
+    hide(rivalRelax.querySelector(".rr-coffee"), 600); show(rivalRelax.querySelector(".rr-smile"), 600);
   }
 
   const say = (w, text, ms) => {

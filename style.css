@@ -543,6 +543,18 @@ html, body { overscroll-behavior: none; }
   font-size: 18px; font-weight: 800; border-radius: 20px; transform: rotate(-4deg) scale(0); transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
 .az-done.on { transform: rotate(-4deg) scale(1); }
 @media (prefers-reduced-motion: reduce) { .az-spark, .az-dots i { animation: none; } }
+/* Scene10 쉬는 동료 교수: 커피 김과 음표 */
+.rival-relax img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.rr-steam { position: absolute; left: 100px; top: 72px; width: 24px; height: 34px; opacity: 0; transition: opacity .5s; }
+.rival-relax.sip .rr-steam { opacity: 1; }
+.rr-steam i { position: absolute; bottom: 0; width: 5px; height: 16px; border-radius: 5px; background: rgba(255,255,255,.95); box-shadow: 0 0 2px rgba(60,80,90,.35);
+  animation: rrSteam 1.8s ease-out infinite; }
+.rr-steam i:nth-child(1) { left: 2px; } .rr-steam i:nth-child(2) { left: 9px; animation-delay: .6s; } .rr-steam i:nth-child(3) { left: 15px; animation-delay: 1.2s; }
+@keyframes rrSteam { 0% { opacity: 0; transform: translate(0, 4px) scaleY(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(4px, -20px) scaleY(1.2); } }
+.rival-relax.sip::after { content: "♪"; position: absolute; left: 132px; top: 30px; font-size: 28px; font-weight: 800; color: #2f4a61;
+  animation: rrNote 2.2s ease-in-out infinite; }
+@keyframes rrNote { 0% { opacity: 0; transform: translate(0, 6px) rotate(-8deg); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -22px) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .rr-steam i, .rival-relax.sip::after { animation: none; } }
 
 /* 엔딩 '시간빈곤이란' 화면의 하루 24시간 막대 (js/ending.js에서 써요) */
 .e-d24 { position: absolute; left: 228px; top: 100px; width: 1000px; color: #e8dfcd; }
