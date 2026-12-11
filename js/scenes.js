@@ -1354,12 +1354,17 @@ function animateStep(box) {
    Scene12 A엔딩
    ========================================================= */
 async function scene12(el, run) {
-  await preload([A + "bg/regret.jpg"]);
+  // 영상은 한 번만 재생하고, 끝나면 마지막 장면에서 멈춰 있어요 (반복 재생 안 함)
+  const v = html(`<video class="full" src="${A}video/s12.mp4" muted playsinline preload="auto" style="object-fit:cover" aria-label="몇 년 뒤, 과거를 되짚어 보는 교수"></video>`);
+  el.appendChild(v);
+  await new Promise((r) => { v.oncanplay = r; v.onerror = r; setTimeout(r, 4000); });
+  if (!isCurrent(run)) return;
+  v.loop = false;
+  v.onended = () => { v.pause(); };   // 마지막 장면 그대로
   el.append(
-    html(`<img class="full" src="${A}bg/regret.jpg" alt="몇 년 뒤, 과거를 되짚어 보는 교수">`),
     html(`<div class="end-text">
-        <p class="when">몇 년 뒤,</p>
-        <h1>과거를<br>되짚어 보면서...</h1>
+        <p class="when">몇 년 뒤...</p>
+        <h1>다시 한 번<br>과거를<br>되짚어 보면서...</h1>
         <button class="btn" id="restart">처음부터 다시</button>
       </div>`),
     // 교수 왼쪽 말풍선
@@ -1368,6 +1373,7 @@ async function scene12(el, run) {
       </div>`)
   );
   SFX.play("ending-chime");
+  v.play().catch(() => {});
   await fadeFromBlack(2000);
   await wait(500);
   const [when, h1, btn, speech] = [".when", "h1", ".btn", ".end-speech"].map((s) => $(s, el));
