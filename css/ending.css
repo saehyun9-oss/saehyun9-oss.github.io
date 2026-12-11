@@ -220,12 +220,26 @@
   15% { opacity: 1; transform: translateY(2px) scale(1); }
   100% { opacity: 0; transform: translateY(34px) scale(.8); }
 }
+/* 기쁨 효과 그림 (폴짝 주기 .6초에 맞춰 톡톡) */
+.rider .joy { position: absolute; overflow: visible; pointer-events: none; }
+.rider .joy path, .rider .joy g path { fill: none; stroke: #f3efe4; stroke-width: 3; stroke-linecap: round; }
+.rider .joy .js1, .rider .joy .js2 { fill: #f2c94c; stroke: none; }
+.rider .joy .jn { fill: #f3efe4; font-size: 24px; font-weight: 800; }
+.rider .joy > * { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.rider.on .joy .jl, .rider.on .joy .jr { animation: joyPop .6s ease-out .45s infinite; }
+.rider.on .joy .js1 { animation: joyTwinkle 1.2s ease-in-out .45s infinite; }
+.rider.on .joy .js2 { animation: joyTwinkle 1.2s ease-in-out 1.05s infinite; }
+.rider.on .joy .jn { animation: joyNote 1.2s ease-out .75s infinite; }
+@keyframes joyPop { 0%, 30% { opacity: 0; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } 80%, 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes joyTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(30deg); } }
+@keyframes joyNote { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -26px) rotate(12deg); } }
+.rider.happy .rider-tag { bottom: calc(100% + 42px); }   /* 폴짝 뛰어도 머리가 이름표에 닿지 않게 */
 .rider-tag { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
   padding: 3px 10px 4px; background: #f3efe4; color: #2f2d29; font-size: 15px; font-weight: 800; border-radius: 12px; white-space: nowrap; }
 .rider-tag i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 .rider-tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
   border: 6px solid transparent; border-bottom: 0; border-top-color: #f3efe4; }
-@media (prefers-reduced-motion: reduce) { .rider-body, .rider .tear { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .rider-body, .rider .tear, .rider .joy > * { animation: none !important; } }
 .e-bar.now { transition: none; }
 .e-donut { position: absolute; left: 0; top: 0; }
 .e-donut .arc { transition: stroke-dashoffset 1.3s cubic-bezier(.3,.8,.3,1); }

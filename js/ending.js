@@ -547,20 +547,33 @@ function ridersHTML(items, scale, riders) {
     const cfg = WALK["s" + num], h = RIDER_H, w = (cfg.frameW / cfg.frameH) * h;
     const cx = CH_L + span * (k + 1), top = 612 - v * scale;          // 막대 꼭대기 (바닥선 612)
     const sheet = `url(assets/chars/walk8/student${pad2(num)}.webp)`, pos = `${-STAND * w}px 0`, size = `${w * NF}px ${h}px`;
+    // 기쁠 때: 머리 양옆으로 퍼지는 손그림 선 + 반짝이 + 음표 (폴짝 뛸 때마다 톡톡 터져요)
+    const joy = mood === "happy" ? `<svg class="joy" width="${w + 76}" height="${h * 0.7}" style="left:-38px;top:${-h * 0.18}px" viewBox="10 0 ${w + 76} ${h * 0.7}">
+        <g class="jl"><path d="M30 ${h * .22} l-18 -10 M26 ${h * .34} l-22 0 M30 ${h * .46} l-18 10"/></g>
+        <g class="jr"><path d="M${w + 66} ${h * .22} l18 -10 M${w + 70} ${h * .34} l22 0 M${w + 66} ${h * .46} l18 10"/></g>
+        <path class="js1" d="M14 ${h * .06} l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+        <path class="js2" d="M${w + 80} ${h * .02} l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/>
+        <text class="jn" x="${w + 74}" y="${h * .64}">♪</text>
+      </svg>` : "";
     const tears = mood === "sad" ? `<s class="tear" style="left:${w * 0.72}px;top:${h * 0.17}px"></s><s class="tear t2" style="left:${w * 0.18}px;top:${h * 0.19}px"></s>` : "";
     return `<div class="rider ${mood}" style="left:${cx - w / 2}px;top:${top - h}px;width:${w}px;height:${h}px">
-        <div class="rider-body"><div class="cf" style="width:${w}px;height:${h}px;transform:none"><i style="background:${col};-webkit-mask-image:${sheet};mask-image:${sheet};-webkit-mask-size:${size};mask-size:${size};-webkit-mask-position:${pos};mask-position:${pos}"><b style="background-image:${sheet};background-size:${size};background-position:${pos}"></b></i></div>${tears}</div>
+        <div class="rider-body"><div class="cf" style="width:${w}px;height:${h}px;transform:none"><i style="background:${col};-webkit-mask-image:${sheet};mask-image:${sheet};-webkit-mask-size:${size};mask-size:${size};-webkit-mask-position:${pos};mask-position:${pos}"><b style="background-image:${sheet};background-size:${size};background-position:${pos}"></b></i></div>${tears}${joy}</div>
         ${tag ? `<div class="rider-tag"><i style="background:${col}"></i>${esc(tag)}</div>` : ""}
       </div>`;
   }).join("");
 }
-// 그래프에 올릴 학생 고르기: 면담한 학생 중 조건에 맞는 사람 먼저, 없으면 20명 중 아무나(조건에 맞는)
-function pickRider(test, avoid = []) {
-  const all = CARDS_DATA.students.filter((st) => test(st) && !avoid.includes(st.number));
+// 그래프에 올릴 학생 고르기: ① 면담한 학생 중 아직 안 나온 사람 → ② 면담한 학생(이미 나왔어도)
+// → ③ 20명 중 아직 안 나온 사람 → ④ 20명 중 아무나. 같은 유형이 여럿이면 그래프마다 다른 학생이 나와요
+const ridersUsed = [];
+function pickRider(test) {
+  const all = CARDS_DATA.students.filter(test);
   const met = all.filter((st) => state.interviewed.includes(st.number));
-  const pool = met.length ? met : all;
+  const fresh = (list) => list.filter((st) => !ridersUsed.includes(st.number));
+  const pool = [fresh(met), met, fresh(all), all].find((l) => l.length);
+  if (!pool) return null;
   const st = pool[Math.floor(Math.random() * pool.length)];
-  return st ? [st.number, met.length ? st.name_ko : ""] : null;
+  ridersUsed.push(st.number);
+  return [st.number, met.includes(st) ? st.name_ko : ""];
 }
 function donutHTML(p, col, lab) {
   const r = 190, cx = (CH_L + CH_R) / 2, cy = 390, C = 2 * Math.PI * r;
