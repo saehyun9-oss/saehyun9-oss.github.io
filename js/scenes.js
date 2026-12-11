@@ -1024,15 +1024,19 @@ async function scene10(el, run) {
   async function rivalAI() {
     const zoom = html(`<div class="ai-zoom-wrap">
       <svg class="ai-zoom-call" width="1456" height="816"><circle cx="271" cy="292" r="36"/>
-        <line x1="297" y1="267" x2="372" y2="58"/><line x1="303" y1="306" x2="372" y2="276"/></svg>
+        <line x1="297" y1="267" x2="372" y2="44"/><line x1="303" y1="306" x2="372" y2="318"/></svg>
       <div class="ai-zoom">
-        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미</b><span>옆 연구실 교수의 화면</span></div>
+        <div class="az-head"><b><span class="az-spark">✦</span> AI 도우미 <em class="az-pro">PRO</em></b><span>유료 프로 모델 · 옆 연구실 교수의 화면</span></div>
         <div class="az-chat">
+          <div class="az-file">📎 채점기준표.pdf</div>
           <div class="az-msg me"></div>
+          <div class="az-tag q">구체적인 질문 + 자료 첨부</div>
           <div class="az-msg ai"><span class="az-dots"><i></i><i></i><i></i></span></div>
         </div>
         <div class="az-todo"><p class="az-t">오늘 할 일</p>
-          <p><i></i>과제 채점 32건</p><p><i></i>3주차 강의자료</p><p><i></i>학생 메일 답장</p>
+          <p><i></i><s>과제 32건 채점 (AI)</s></p>
+          <p><i></i><s>애매한 답안 3건 직접 확인</s> <span class="az-tag v">결과 검증</span></p>
+          <p><i></i><s>강의자료·메일 초안 검토</s> <span class="az-tag v">결과 검증</span></p>
           <div class="az-done">✓ 오늘 업무 끝!</div></div>
       </div></div>`);
     el.appendChild(zoom);
@@ -1048,15 +1052,19 @@ async function scene10(el, run) {
     SFX.play("bubble-pop", { volume: 0.6 });
     zoom.classList.add("on");
     await wait(450);
+    zoom.querySelector(".az-file").classList.add("on");   // 자료부터 첨부
+    SFX.play("mouse-click", { volume: 0.4 });
+    await wait(300);
     me.classList.add("on");
-    await typeInto(me, "이번 주 채점이랑 강의자료 정리해 줘", 32, "key-type");
+    await typeInto(me, "3주차 과제 32건을 첨부한 채점 기준표대로 채점하고, 항목별 점수 근거를 적어 줘. 판단이 애매한 답안은 따로 표시해 줘.", 22, "key-type");
     if (!isCurrent(run)) return;
-    await wait(250);
+    zoom.querySelector(".az-tag.q").classList.add("on");   // '좋은 질문' 표시
+    await wait(450);
     ai.classList.add("on");                            // AI가 '…' 생각 중
     await wait(650);
     if (!isCurrent(run)) return;
     SFX.play("msg-ping", { volume: 0.45 });
-    await typeInto(ai, "네! 채점 32건을 마쳤고, 3주차 강의자료와 메일 답장 초안도 만들어 두었어요.", 16);
+    await typeInto(ai, "채점을 마쳤어요. 항목별 근거를 정리했고, 판단이 애매한 답안 3건은 표시해 두었어요.", 16);
     if (!isCurrent(run)) return;
     await wait(300);
     zoom.classList.add("todo");                        // 채팅이 위로 밀리고 할 일 목록이 나타나요
@@ -1065,7 +1073,7 @@ async function scene10(el, run) {
       if (!isCurrent(run)) return;
       li.parentElement.classList.add("ok");
       SFX.play("count-tick", { volume: 0.5 });
-      await wait(330);
+      await wait(420);
     }
     zoom.querySelector(".az-done").classList.add("on");
     SFX.play("judge-pick", { volume: 0.5 });
