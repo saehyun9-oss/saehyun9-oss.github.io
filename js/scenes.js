@@ -1388,6 +1388,7 @@ async function scene12(el, run) {
    시작
    주소 끝에 ?scene=5 처럼 붙이면 그 장면부터 볼 수 있어요 (확인용).
    Scene3은 학생이 필요해서 ?scene=3 이면 1번 학생으로 시작해요.
+   ?scene=hint 이면 9명 면담 후 조건을 못 채워 힌트가 나오는 장면부터 볼 수 있어요.
    ========================================================= */
 const SCENES = { 0: scene0, 1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene5, 6: scene6,
                  7: scene7, 8: scene8, 9: scene9, 10: scene10, 11: scene11, 12: scene12 };
@@ -1395,6 +1396,15 @@ const SCENES = { 0: scene0, 1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene
 // 모든 파일(js/ending.js 포함)을 다 읽은 뒤에 시작해요
 window.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(location.search);
+  // ?scene=hint → 9명을 면담했지만 조건을 못 채운 상태로, 면담 학생 고르기 화면에서 힌트(노크)가 나오는 순간부터
+  //   (고활용·검증결핍 학생 9명을 면담한 것으로 쳐요 → 중저활용·검증우세·미사용이 남아 힌트가 나와요)
+  if (params.get("scene") === "hint") {
+    state.interviewed = [3, 4, 10, 18, 19, 20, 1, 8, 13];
+    state.justFinished = 13;                      // 방금 9번째 면담을 마치고 돌아온 것처럼
+    curtain.classList.add("closed");
+    goToScene(2);
+    return;
+  }
   const start = params.has("scene") ? Number(params.get("scene")) || 0 : 0;   // 주소에 없으면 타이틀(Scene0)부터
   if (start === 3) { state.current = 1; curtain.classList.add("closed"); }
   if (start >= 4) { fader.style.opacity = 1; }
