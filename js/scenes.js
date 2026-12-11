@@ -906,9 +906,17 @@ async function scene10(el, run) {
   // 업무를 끝낸 동료 교수: 몸을 돌려 옆모습으로 쉬는 그림 2장 (커피 → 미소), 옆에서 본 의자
   const RX = 188, RY = 220, RH = 245, RW = 127;          // 뒷모습(rivalSeat)과 같은 자리·같은 크기
   const rivalRelax = html(`<div class="abs rival-relax" style="left:${RX}px;top:${RY}px;width:${RW}px;height:${RH}px;z-index:4;opacity:0">
-    <img class="rr-coffee" src="${A}chars/rival/relax_coffee.webp" alt="">
-    <img class="rr-smile" src="${A}chars/rival/relax_smile.webp" alt="" style="opacity:0">
-    <div class="rr-steam"><i></i><i></i><i></i></div></div>`);
+    <div class="rr-body">
+      <img class="rr-coffee" src="${A}chars/rival/relax_coffee.webp" alt="">
+      <img class="rr-smile" src="${A}chars/rival/relax_smile.webp" alt="" style="opacity:0">
+      <div class="rr-steam"><i></i><i></i><i></i></div></div>
+    <div class="rr-fx">
+      <span class="rr-note n1">♪</span><span class="rr-note n2">♫</span><span class="rr-note n3">♪</span>
+      <svg class="rr-lines" width="40" height="44" viewBox="0 0 40 44"><path d="M6 12 L18 4 M4 24 L20 22 M6 36 L18 42"/></svg>
+      <svg class="rr-star s1" width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s2" width="16" height="16" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+      <svg class="rr-star s3" width="18" height="18" viewBox="-11 -11 22 22"><path d="M0-10 L2.6-2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6-2.6Z"/></svg>
+    </div></div>`);
   const RS = RY + 205, RF = 466, RC = RX + 52;           // 방석 높이, 바닥, 의자 가운데
   const rivalChairSide = html(`<svg class="abs chair" style="left:${RC - 70}px;top:${RS - 60}px;z-index:4;opacity:0" width="130" height="${RF - RS + 70}" viewBox="${RC - 70} ${RS - 60} 130 ${RF - RS + 70}">
     <line x1="${RC - 34}" y1="${RS + 2}" x2="${RC - 54}" y2="${RS - 50}" stroke="#14161a" stroke-width="15" stroke-linecap="round"/>
@@ -1104,12 +1112,34 @@ async function scene10(el, run) {
     if (!isCurrent(run)) return;
     hide(rivalSeat, 500); hide(rivalChair, 500);
     show(rivalChairSide, 500); await show(rivalRelax, 500);
-    rivalRelax.classList.add("sip");                   // 김이 모락모락 + 음표
+    rivalRelax.classList.add("sip", "happy");          // 김이 모락모락 + 음표·반짝이·흥 선 + 통통 튀기
     await wait(5200);
     if (!isCurrent(run)) return;
     // 커피를 내려놓고 여유롭게 미소
     rivalRelax.classList.remove("sip");
     hide(rivalRelax.querySelector(".rr-coffee"), 600); show(rivalRelax.querySelector(".rr-smile"), 600);
+    await wait(3800);
+    if (!isCurrent(run)) return;
+    // 일어나서 왼쪽 문으로 나가 복도를 따라 화면 왼쪽으로 퇴근 (들어올 때 길을 거꾸로)
+    const H_OUT = H_NEAR * 1.3;
+    const out = new Walker(el, "rival", { height: H_IN, footY: IN_FOOT, x: 0, ms: 65, z: 4, glide: 1.75, sound: "step", soundVol: 0.4 });
+    out.place(252, IN_FOOT, H_IN);
+    out.face("left");
+    out.el.style.opacity = 0;
+    hide(rivalRelax, 450); await show(out.el, 450);     // 앉은 모습 → 선 모습
+    if (!isCurrent(run)) return;
+    openDoor(doorL);
+    await out.walkPath(DOOR.L.cx + 6, IN_FOOT, H_IN);
+    if (!isCurrent(run)) return;
+    await out.walkPath(DOOR.L.cx + 6, DOOR.L.foot, H_DOOR);
+    if (!isCurrent(run)) return;
+    out.el.style.zIndex = 8;                           // 이제 복도(벽 앞)
+    const away = out.walkPath(150, 800, H_OUT).then(() => isCurrent(run) && out.walkPath(-300, 800, H_OUT));
+    await wait(500);
+    if (!isCurrent(run)) return;
+    closeDoor(doorL);
+    await away;
+    out.remove();
   }
 
   const say = (w, text, ms) => {

@@ -543,18 +543,41 @@ html, body { overscroll-behavior: none; }
   font-size: 18px; font-weight: 800; border-radius: 20px; transform: rotate(-4deg) scale(0); transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
 .az-done.on { transform: rotate(-4deg) scale(1); }
 @media (prefers-reduced-motion: reduce) { .az-spark, .az-dots i { animation: none; } }
-/* Scene10 쉬는 동료 교수: 커피 김과 음표 */
+/* Scene10 쉬는 동료 교수: 커피 김, 신나는 음표·반짝이·흥 선, 통통 튀는 몸 */
+.rr-body { position: absolute; inset: 0; transform-origin: 50% 85%; }
 .rival-relax img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.rival-relax.happy .rr-body { animation: rrBounce .62s ease-in-out infinite; }
+@keyframes rrBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-7px) scale(.985, 1.015); }
+  55% { transform: translateY(-7px) scale(.99, 1.01); }
+  85% { transform: translateY(0) scale(1.02, .98); } }
 .rr-steam { position: absolute; left: 100px; top: 72px; width: 24px; height: 34px; opacity: 0; transition: opacity .5s; }
 .rival-relax.sip .rr-steam { opacity: 1; }
 .rr-steam i { position: absolute; bottom: 0; width: 5px; height: 16px; border-radius: 5px; background: rgba(255,255,255,.95); box-shadow: 0 0 2px rgba(60,80,90,.35);
   animation: rrSteam 1.8s ease-out infinite; }
 .rr-steam i:nth-child(1) { left: 2px; } .rr-steam i:nth-child(2) { left: 9px; animation-delay: .6s; } .rr-steam i:nth-child(3) { left: 15px; animation-delay: 1.2s; }
 @keyframes rrSteam { 0% { opacity: 0; transform: translate(0, 4px) scaleY(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(4px, -20px) scaleY(1.2); } }
-.rival-relax.sip::after { content: "♪"; position: absolute; left: 132px; top: 30px; font-size: 28px; font-weight: 800; color: #2f4a61;
-  animation: rrNote 2.2s ease-in-out infinite; }
-@keyframes rrNote { 0% { opacity: 0; transform: translate(0, 6px) rotate(-8deg); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -22px) rotate(10deg); } }
-@media (prefers-reduced-motion: reduce) { .rr-steam i, .rival-relax.sip::after { animation: none; } }
+.rr-fx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.rival-relax.happy .rr-fx { opacity: 1; }
+.rr-note { position: absolute; font-weight: 900; color: #f3e08a; -webkit-text-stroke: 1.5px #8c7a2e; text-shadow: 0 0 8px rgba(255,255,255,.6); opacity: 0; }   /* 교수의 Zzz와 같은 색 */
+.rival-relax.happy .rr-note { animation: rrNote 2.4s ease-in-out infinite; }
+.rr-note.n1 { left: 128px; top: 30px; font-size: 40px; }
+.rr-note.n2 { left: 152px; top: -4px; font-size: 46px; animation-delay: .8s !important; }
+.rr-note.n3 { left: -30px; top: 16px; font-size: 36px; animation-delay: 1.6s !important; }
+@keyframes rrNote { 0% { opacity: 0; transform: translate(0, 8px) rotate(-12deg) scale(.7); } 25% { opacity: 1; transform: translate(3px, 0) rotate(-4deg) scale(1); }
+  60% { transform: translate(-3px, -14px) rotate(8deg); } 100% { opacity: 0; transform: translate(6px, -30px) rotate(14deg); } }
+.rr-lines { position: absolute; left: 114px; top: 52px; overflow: visible; }
+.rr-lines path { fill: none; stroke: #2b2925; stroke-width: 3; stroke-linecap: round; }
+.rival-relax.happy .rr-lines { animation: rrLines .62s ease-in-out infinite; }
+@keyframes rrLines { 0%, 100% { opacity: .35; transform: translateX(0) scale(.9); } 40% { opacity: 1; transform: translateX(4px) scale(1.08); } }
+.rr-star { position: absolute; overflow: visible; }
+.rr-star path { fill: #f2c94c; stroke: #a5801c; stroke-width: 1.2; stroke-linejoin: round; }
+.rr-star.s1 { left: -10px; top: 0; } .rr-star.s2 { left: 150px; top: 72px; } .rr-star.s3 { left: 104px; top: -8px; }
+.rival-relax.happy .rr-star { animation: rrTwinkle 1.2s ease-in-out infinite; }
+.rr-star.s2 { animation-delay: .4s !important; } .rr-star.s3 { animation-delay: .8s !important; }
+@keyframes rrTwinkle { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .rr-steam i, .rival-relax.happy .rr-body, .rival-relax.happy .rr-note, .rival-relax.happy .rr-lines, .rival-relax.happy .rr-star { animation: none; } .rr-note { opacity: 1; } }
 
 /* 엔딩 '시간빈곤이란' 화면의 하루 24시간 막대 (js/ending.js에서 써요) */
 .e-d24 { position: absolute; left: 228px; top: 100px; width: 1000px; color: #e8dfcd; }
