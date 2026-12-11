@@ -111,12 +111,27 @@ async function scene0(el, run) {
   transition(0);
   fader.style.transition = "none"; fader.style.opacity = 1;
   await wait(30);
-  fadeFromBlack(900);
   // 교실 웅성웅성: 교실이 보이는 동안 서서히 커졌다가, 줌으로 멀어지면 작아져 사라져요
   const chat = SFX.muted || !SOUNDS["classroom-chatter"] ? null : new Audio(SOUNDS["classroom-chatter"]);
   const CHAT_VOL = SFX.volume * 0.7;
-  if (chat) { chat.volume = 0; chat.play().catch(() => {}); }
   const chatOff = () => { if (chat) { chat.pause(); chat.src = ""; } };
+  if (chat) {
+    chat.volume = 0;
+    // 브라우저는 방문자가 한 번도 클릭하지 않은 페이지에서 소리를 막아요.
+    // 막히면 검은 화면에 "클릭하면 시작해요"를 띄우고, 클릭하는 순간 소리와 함께 시작해요.
+    const allowed = await Promise.race([chat.play().then(() => true, () => false), wait(600).then(() => false)]);
+    if (!allowed) {
+      chat.pause();
+      const gate = html(`<button class="intro-gate" type="button">클릭하면 시작해요<small>소리가 함께 나와요</small></button>`);
+      document.getElementById("stage").appendChild(gate);
+      requestAnimationFrame(() => gate.classList.add("on"));
+      await new Promise((r) => (gate.onclick = (e) => { e.stopPropagation(); chat.play().catch(() => {}); r(); }));
+      gate.classList.remove("on");
+      setTimeout(() => gate.remove(), 500);
+      if (!isCurrent(run)) { chatOff(); return; }
+    }
+  }
+  fadeFromBlack(900);
   await new Promise((done) => {
     const t0 = performance.now();
     let w1 = false, w2 = false, roomOff = false;
